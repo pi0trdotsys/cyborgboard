@@ -143,6 +143,7 @@
   },
   "key-popup-element:focus": {
     "background": "var(--focused-popup-surface)",
+    "foreground": "var(--on-primary)",
     "shape": "var(--shape)"
   },
   "key-popup-element[code=-255]": {

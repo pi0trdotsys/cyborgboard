@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/icon.png" alt="Ikona CyborgBoard" width="160"></p>
+
 # CyborgBoard
 
 [🇬🇧 English](README.md) · 🇵🇱 Polski
@@ -24,6 +26,10 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 - **Motyw „Cyborg (grey-orange)"** i wariant bez obramowań: ciemne, prawie nieprzezroczyste klawisze (94 %) z cienką
   ramką, litery 24 sp o średniej grubości, spacja i Enter w kształcie pigułki, pomarańczowy stan wciśnięcia i akcenty, pomarańczowa
   **ścieżka gestów** (reguła `glide-trail`) oraz znacznik przeciągania.
+- **Ikona i nazwa**: adaptacyjna ikona launchera (głowa robota, której usta to rząd klawiszy, z wersją monochromatyczną
+  dla motywów systemu), aplikacja nazywa się teraz *CyborgBoard*.
+- **Lepsze ustawienia domyślne**: motyw Cyborg jest domyślny (dzień i noc), pisanie gestami jest domyślnie włączone,
+  a wybrany znak w dymku długiego naciśnięcia ma ciemny znak na pomarańczowym tle.
 - **Czytelność przede wszystkim**: robot jest przyciemniony i widać go tylko wokół klawiszy i między nimi.
   Najgorszy możliwy kontrast, liczony względem najjaśniejszego piksela tła: litery 16,8:1, podpowiedzi klawiszy 12,4:1,
   sugestie 18,1:1, wciśnięty klawisz 8,2:1, dymek podglądu 16,5:1, Enter 7,3:1 (WCAG AAA wymaga 7:1).

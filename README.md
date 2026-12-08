@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/icon.png" alt="CyborgBoard icon" width="160"></p>
+
 # CyborgBoard
 
 🇬🇧 English · [🇵🇱 Polski](README.pl.md)
@@ -24,6 +26,10 @@ user-configurable there), so this project ships a complete keyboard instead.
 - **Theme "Cyborg (grey-orange)"** and a borderless variant: dark, almost opaque keys (94 %) with hairline borders, medium-weight 24 sp letters,
   pill-shaped Space and Enter keys, orange pressed state and accents, orange **glide trail**
   (`glide-trail` rule) and drag marker.
+- **Icon and branding**: adaptive launcher icon (robot head whose mouth is a row of keycaps, with a themed/monochrome
+  variant), app renamed to *CyborgBoard*.
+- **Better defaults**: the Cyborg theme is the default (day and night), glide typing is on by default, the highlighted
+  character in the long-press popup now has a dark glyph on orange.
 - **Readability first**: the robot is dimmed and only shows around and between the keys. Worst-case contrast,
   computed against the brightest pixel of the background: letters 16.8:1, hints 12.4:1, suggestions 18.1:1,
   pressed key 8.2:1, key preview popup 16.5:1, Enter 7.3:1 (WCAG AAA needs 7:1).

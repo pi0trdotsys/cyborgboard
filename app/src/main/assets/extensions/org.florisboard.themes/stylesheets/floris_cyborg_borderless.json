@@ -125,6 +125,7 @@
   },
   "key-popup-element:focus": {
     "background": "var(--focused-popup-surface)",
+    "foreground": "var(--on-primary)",
     "foreground": "var(--on-surface)",
     "shape": "var(--shape)"
   },
