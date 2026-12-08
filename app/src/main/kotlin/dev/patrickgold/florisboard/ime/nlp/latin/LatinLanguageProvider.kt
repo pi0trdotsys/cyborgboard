@@ -24,6 +24,7 @@ import dev.patrickgold.florisboard.ime.nlp.SpellingProvider
 import dev.patrickgold.florisboard.ime.nlp.SpellingResult
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.SuggestionProvider
+import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.lib.devtools.flogDebug
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -44,6 +45,8 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
 
     private val wordData = guardedByLock { mutableMapOf<String, Int>() }
     private val wordDataSerializer = MapSerializer(String.serializer(), Int.serializer())
+
+    private var loadedLanguage: String? = null
 
     override val providerId = ProviderId
 
@@ -68,12 +71,15 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         // The subtype we get here contains a lot of data, however we are only interested in subtype.primaryLocale and
         // subtype.secondaryLocales.
 
+        val lang = if (subtype.primaryLocale.base.language == "pl") "pl" else "en"
         wordData.withLock { wordData ->
-            if (wordData.isEmpty()) {
-                // Here we use readText() because the test dictionary is a json dictionary
-                val rawData = appContext.assets.readText("ime/dict/data.json")
+            if (wordData.isEmpty() || loadedLanguage != lang) {
+                val file = if (lang == "pl") "ime/dict/pl.json" else "ime/dict/data.json"
+                val rawData = appContext.assets.readText(file)
                 val jsonData = Json.decodeFromString(wordDataSerializer, rawData)
+                wordData.clear()
                 wordData.putAll(jsonData)
+                loadedLanguage = lang
             }
         }
     }
@@ -105,21 +111,31 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
     ): List<SuggestionCandidate> {
-        return emptyList()
-        /*val word = content.composingText.ifBlank { "next" }
-        val suggestions = buildList {
-            for (n in 0 until maxCandidateCount) {
-                add(WordSuggestionCandidate(
-                    text = "$word$n",
-                    secondaryText = if (n % 2 == 1) "secondary" else null,
-                    confidence = 0.5,
-                    isEligibleForAutoCommit = false,//n == 0 && word.startsWith("auto"),
-                    // We set ourselves as the source provider so we can get notify events for our candidate
-                    sourceProvider = this@LatinLanguageProvider,
-                ))
-            }
+        val typed = content.composingText
+        if (typed.isBlank()) return emptyList()
+        val prefix = typed.lowercase()
+        val capitalize = typed.first().isUpperCase()
+        val allCaps = typed.length > 1 && typed.all { !it.isLetter() || it.isUpperCase() }
+        return wordData.withLock { data ->
+            data.entries.asSequence()
+                .filter { it.key.startsWith(prefix) && it.key != prefix }
+                .sortedByDescending { it.value }
+                .take(maxCandidateCount)
+                .map { (word, score) ->
+                    val text = when {
+                        allCaps -> word.uppercase()
+                        capitalize -> word.replaceFirstChar { it.uppercase() }
+                        else -> word
+                    }
+                    WordSuggestionCandidate(
+                        text = text,
+                        confidence = score / 255.0,
+                        isEligibleForAutoCommit = false,
+                        sourceProvider = this@LatinLanguageProvider,
+                    )
+                }
+                .toList()
         }
-        return suggestions*/
     }
 
     override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {

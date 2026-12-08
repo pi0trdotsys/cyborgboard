@@ -1,155 +1,82 @@
-<img align="left" width="80" height="80"
-src=".github/repo_icon.png" alt="App icon">
+<p align="center"><img src="docs/images/icon.png" alt="CyborgBoard icon" width="160"></p>
 
-# FlorisBoard [![Crowdin](https://badges.crowdin.net/florisboard/localized.svg)](https://crowdin.florisboard.org) [![Matrix badge](https://img.shields.io/badge/chat-%23florisboard%3amatrix.org-blue)](https://matrix.to/#/#florisboard:matrix.org) [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md) [![FlorisBoard CI](https://github.com/florisboard/florisboard/actions/workflows/android.yml/badge.svg?event=push)](https://github.com/florisboard/florisboard/actions/workflows/android.yml)
+# CyborgBoard
 
-**FlorisBoard** is a free and open-source keyboard for Android 7.0+
-devices. It aims at being modern, user-friendly and customizable while
-fully respecting your privacy. Currently in early-beta state.
+🇬🇧 English · [🇵🇱 Polski](README.pl.md)
 
-<table>
-<tr>
-<th align="center" width="50%">
-<h3>Stable <a href="https://github.com/florisboard/florisboard/releases/latest"><img alt="Latest stable release" src="https://img.shields.io/github/v/release/florisboard/florisboard?sort=semver&display_name=tag&color=28a745"></a></h3>
-</th>
-<th align="center" width="50%">
-<h3>Preview <a href="https://github.com/florisboard/florisboard/releases"><img alt="Latest preview release" src="https://img.shields.io/github/v/release/florisboard/florisboard?include_prereleases&sort=semver&display_name=tag&color=fd7e14"></a></h3>
-</th>
-</tr>
-<tr>
-<td valign="top">
-<p><i>Major versions only</i><br><br>Updates are more polished, new features are matured and tested through to ensure a stable experience.</p>
-</td>
-<td valign="top">
-<p><i>Major + Alpha/Beta/Rc versions</i><br><br>Updates contain new features that may not be fully matured yet and bugs are more likely to occur. Allows you to give early feedback.</p>
-</td>
-</tr>
-<tr>
-<td valign="top">
-<p><a href="https://f-droid.org/packages/dev.patrickgold.florisboard"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="64" alt="F-Droid badge"></a></p>
-<p>
+A grey-and-orange, mechanical / cyborg-style Android keyboard, built as a fork of
+[FlorisBoard](https://github.com/florisboard/florisboard) **v0.5.0-rc02** (Apache-2.0).
 
-**Google Play**: Join the [FlorisBoard Test Group](https://groups.google.com/g/florisboard-closed-beta-test), then visit the [testing page](https://play.google.com/apps/testing/dev.patrickgold.florisboard). Once joined and installed, updates will be delivered like for any other app. ([Store entry](https://play.google.com/store/apps/details?id=dev.patrickgold.florisboard))
+Gboard cannot be skinned this deeply (key colours, glide-trail colour and keypress sounds are not
+user-configurable there), so this project ships a complete keyboard instead.
 
-</p>
-<p>
+> **Images below are design mockups**, rendered from the theme's real colour values. They are not
+> screenshots from a device.
 
-**Obtainium**: [Auto-import stable config][obtainium_stable]
+| Keyboard | Glide typing (slide to type) |
+|---|---|
+| ![Keyboard mockup](docs/images/keyboard.png) | ![Glide typing mockup](docs/images/glide-typing.png) |
 
-</p>
-<p>
+![Palette and sounds](docs/images/palette-and-sounds.png)
 
-**Manual**: Download and install the APK from the release page.
+## What is new in 0.2.0
 
-</p>
-</td>
-<td valign="top">
-<p><a href="https://apt.izzysoft.de/fdroid/index/apk/dev.patrickgold.florisboard.beta"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" height="64" alt="IzzySoft repo badge"></a></p>
-<p>
+- **Rebased on FlorisBoard 0.5.0-rc02.** The previous releases (0.1.x) were built on the 0.6 development branch,
+  which has **no glide typing at all**. The earlier README claimed otherwise, and that was wrong. This base has the
+  working glide-typing engine.
+- **Polish by default**: Polish (`pl-PL`) QWERTY layout with ą ć ę ł ń ó ś ź ż in the long-press popups, and a
+  bundled Polish dictionary (about 49,600 words, from the [FrequencyWords](https://github.com/hermitdave/FrequencyWords)
+  list, CC-BY-SA-4.0). It drives word suggestions and glide-typing word matching. English still works.
+- **Minimalist themes**: *Cyborg Minimal* and *Cyborg Minimal (borderless)* use the same grey/orange palette and
+  orange glide trail on a flat dark background, with no robot image.
+- The version code is higher than 0.1.3, so it installs as an update.
 
-**Google Play**: Join the [FlorisBoard Test Group](https://groups.google.com/g/florisboard-closed-beta-test), then visit the [preview testing page](https://play.google.com/apps/testing/dev.patrickgold.florisboard.beta). Once joined and installed, updates will be delivered like for any other app. ([Store entry](https://play.google.com/store/apps/details?id=dev.patrickgold.florisboard.beta))
+## What is added on top of FlorisBoard
 
-</p>
-<p>
+- **Themes** "Cyborg (robot)", "Cyborg Minimal" and borderless variants: dark, almost opaque keys, medium-weight
+  letters, pill-shaped Space and Enter, orange pressed state, accents and **glide trail**.
+  Pick one in the keyboard's theme settings.
+- **Robot background** in the "Cyborg (robot)" themes (`images/cyborg_robot.jpg`), dimmed so letters stay readable.
+- **Icon and branding**: adaptive launcher icon (robot head whose mouth is a row of keycaps, with a monochrome
+  variant), app renamed to *CyborgBoard*.
+- **Mechanical typing sounds**: four synthesised samples (key, space, enter, backspace) in
+  `app/src/main/res/raw/cyb_*.wav`, played through `SoundPool` with a small random pitch variation.
+  Enable them in the keyboard's input feedback settings.
+- **Polish dictionary and default layout** (see above).
+- Everything else (glide typing, clipboard, emoji, one-handed mode, resizing, ...) comes from FlorisBoard.
 
-**Obtainium**: [Auto-import preview config][obtainium_preview]
+Theme files: `app/src/main/assets/ime/theme/org.florisboard.themes/stylesheets/floris_cyborg*.json`.
 
-</p>
-<p>
+## Install
 
-**Manual**: Download and install the APK from the release page.
+1. Build the APK (below) or take it from a release if one is published.
+2. Copy it to your phone, open it and allow installation from this source.
+3. Enable the keyboard in Android settings, then choose a **Cyborg** theme in its settings.
 
-</p>
-</td>
-</tr>
-</table>
+The debug build uses the application id `dev.patrickgold.florisboard.debug`, so it installs next to a
+regular FlorisBoard. It is signed with a debug key and is not suitable for Google Play.
 
-Beginning with v0.7 FlorisBoard will enter the public beta on Google Play.
+## Build
 
-## Highlighted features
-- Integrated clipboard manager / history
-- Advanced theming support and customization
-- Integrated extension support (still evolving)
-- Emoji keyboard / history / suggestions
+Requirements: JDK 17+, Android SDK, NDK and CMake as required by the project, and Rust with the
+`aarch64-linux-android` target. **Linux / WSL is the easiest route**; on Windows the Rust build needs
+Visual Studio Build Tools (`link.exe`). Keep the path short (Windows has a 260-character limit).
 
-> [!IMPORTANT]
-> Word suggestions/spell checking are not included in the current releases
-> and are a major goal for the v0.6 milestone.
-
-Feature roadmap: See [ROADMAP.md](ROADMAP.md)
-
-## Contributing
-Want to contribute to FlorisBoard? That's great to hear! There are lots of
-different ways to help out, please see the [contribution guidelines](CONTRIBUTING.md) for more info.
-
-## Addons Store
-The official [Addons Store](https://beta.addons.florisboard.org) offers the possibility for the community to share and download FlorisBoard extensions.
-Instructions on how to publish addons can be found [here](https://github.com/florisboard/florisboard/wiki/How-to-publish-on-FlorisBoard-Addons).
-
-Many thanks to Ali ([@4H1R](https://github.com/4H1R)) for implementing the store!
-
-> [!NOTE]
-> During the initial beta release phase, the Addons Store _will_ only accept theme extensions.
-> Later on we plan to add support for language packs and keyboard extensions.
-
-## List of permissions FlorisBoard requests
-Please refer to this [page](https://github.com/florisboard/florisboard/wiki/List-of-permissions-FlorisBoard-requests)
-to get more information on this topic.
-
-## APK signing certificate hashes
-
-The package names and SHA-256 hashes of the signature certificate are listed below, so you can verify both FlorisBoard variants with apksigner by using `apksigner verify --print-certs florisboard-<version>-<track>.apk` when you download the APK.
-If you have [AppVerifier](https://github.com/soupslurpr/AppVerifier) installed, you can alternatively copy both the package name and the hash of the corresponding track and share them to AppVerifier.
-
-##### Stable track:
-
-dev.patrickgold.florisboard<br>
-0B:80:71:64:50:8E:AF:EB:1F:BB:81:5B:E7:A2:3C:77:FE:68:9D:94:B1:43:75:C9:9B:DA:A9:B6:57:7F:D6:D6
-
-##### Preview track:
-
-dev.patrickgold.florisboard.beta<br>
-0B:80:71:64:50:8E:AF:EB:1F:BB:81:5B:E7:A2:3C:77:FE:68:9D:94:B1:43:75:C9:9B:DA:A9:B6:57:7F:D6:D6
-
-
-## Used libraries, components and icons
-* [AndroidX libraries](https://github.com/androidx/androidx) by
-  [Android Jetpack](https://github.com/androidx)
-* [AboutLibraries](https://github.com/mikepenz/AboutLibraries) by
-  [mikepenz](https://github.com/mikepenz)
-* [Google Material icons](https://github.com/google/material-design-icons) by
-  [Google](https://github.com/google)
-* [JetPref preference library](https://github.com/patrickgold/jetpref) by
-  [patrickgold](https://github.com/patrickgold)
-* [KotlinX coroutines library](https://github.com/Kotlin/kotlinx.coroutines) by
-  [Kotlin](https://github.com/Kotlin)
-* [KotlinX serialization library](https://github.com/Kotlin/kotlinx.serialization) by
-  [Kotlin](https://github.com/Kotlin)
-
-Many thanks to [Nikolay Anzarov](https://www.behance.net/nikolayanzarov) ([@BloodRaven0](https://github.com/BloodRaven0)) for designing and providing the main app icons to this project!
-
-## License
-```
-Copyright 2020-2025 The FlorisBoard Contributors
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
+```bash
+echo "sdk.dir=$HOME/android-sdk" > local.properties
+./gradlew assembleDebug
+# APK: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Thanks to [The FlorisBoard Contributors](https://github.com/florisboard/florisboard/graphs/contributors) for making this project possible!
+## Status
 
-<!-- BEGIN SECTION: obtainium_links -->
-<!-- auto-generated link templates, do NOT edit by hand -->
-<!-- see fastlane/update-readme.sh -->
-[obtainium_preview]: https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22dev.patrickgold.florisboard.beta%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fflorisboard%2Fflorisboard%22%2C%22author%22%3A%22florisboard%22%2C%22name%22%3A%22FlorisBoard%20Preview%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22preview%5C%22%7D%22%7D%0A
-[obtainium_stable]: https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22dev.patrickgold.florisboard%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fflorisboard%2Fflorisboard%22%2C%22author%22%3A%22florisboard%22%2C%22name%22%3A%22FlorisBoard%20Stable%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22stable%5C%22%7D%22%7D%0A
-<!-- END SECTION: obtainium_links -->
+Builds successfully, **not yet tested on a physical device**, including glide typing and the Polish
+suggestions. Suggestions are plain prefix matching on a frequency list (no learning, no grammar). The sounds
+are synthesised and may need tuning by ear. arm64-v8a only.
+
+## Credits and licence
+
+Based on [FlorisBoard](https://github.com/florisboard/florisboard) by Patrick Goldinger and
+contributors, licensed under Apache-2.0 (see [LICENSE](LICENSE)). The original README is kept in
+[docs/UPSTREAM-README.md](docs/UPSTREAM-README.md). Polish word list: FrequencyWords by Hermit Dave
+(derived from OpenSubtitles), CC-BY-SA-4.0. This project is not affiliated with FlorisBoard or Google.

@@ -17,10 +17,13 @@
 package dev.patrickgold.florisboard.ime.input
 
 import android.inputmethodservice.InputMethodService
+import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.SoundPool
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import androidx.compose.runtime.staticCompositionLocalOf
+import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.ime.keyboard.KeyData
 import dev.patrickgold.florisboard.ime.text.key.KeyCode
@@ -49,6 +52,24 @@ class InputFeedbackController private constructor(private val ims: InputMethodSe
     private val prefs by FlorisPreferenceStore
 
     private val audioManager = ims.systemServiceOrNull(AudioManager::class)
+
+    private val loadedSoundIds = java.util.Collections.synchronizedSet(mutableSetOf<Int>())
+    private val soundIds = mutableMapOf<Int, Int>()
+    private val soundPool: SoundPool = SoundPool.Builder()
+        .setMaxStreams(6)
+        .setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+        )
+        .build()
+        .also { pool ->
+            pool.setOnLoadCompleteListener { _, id, status -> if (status == 0) loadedSoundIds.add(id) }
+            for (res in intArrayOf(R.raw.cyb_key, R.raw.cyb_space, R.raw.cyb_enter, R.raw.cyb_back)) {
+                soundIds[res] = pool.load(ims.applicationContext, res, 1)
+            }
+        }
     private val vibrator = ims.systemVibratorOrNull()
     private val contentResolver = ims.contentResolver
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
@@ -107,7 +128,20 @@ class InputFeedbackController private constructor(private val ims: InputMethodSe
             }
             if (volume in 0.01..1.00) {
                 flogDebug { "Perform audio with volume=$volume and effect=$effect" }
-                audioManager.playSoundEffect(effect, volume.toFloat())
+                val resId = when (data.code) {
+                    KeyCode.DELETE -> R.raw.cyb_back
+                    KeyCode.ENTER -> R.raw.cyb_enter
+                    KeyCode.SPACE -> R.raw.cyb_space
+                    else -> R.raw.cyb_key
+                }
+                val soundId = soundIds[resId]
+                if (soundId != null && loadedSoundIds.contains(soundId)) {
+                    // slight pitch variation so repeated keys do not sound identical
+                    val rate = 0.94f + Math.random().toFloat() * 0.12f
+                    soundPool.play(soundId, volume.toFloat(), volume.toFloat(), 1, 0, rate)
+                } else {
+                    audioManager.playSoundEffect(effect, volume.toFloat())
+                }
             }
         }
     }

@@ -1,0 +1,82 @@
+<p align="center"><img src="docs/images/icon.png" alt="Ikona CyborgBoard" width="160"></p>
+
+# CyborgBoard
+
+[🇬🇧 English](README.md) · 🇵🇱 Polski
+
+Szaro-pomarańczowa klawiatura na Androida w stylu mechaniczno-cyborgowym, zbudowana jako fork
+[FlorisBoard](https://github.com/florisboard/florisboard) **v0.5.0-rc02** (Apache-2.0).
+
+W Gboard nie da się zmienić tak wielu rzeczy (kolory klawiszy, kolor ścieżki gestów i dźwięki pisania
+nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
+
+> **Poniższe obrazy to makiety projektu**, wyrenderowane z prawdziwych wartości kolorów motywu.
+> Nie są zrzutami ekranu z telefonu.
+
+| Klawiatura | Pisanie gestami (slide to type) |
+|---|---|
+| ![Makieta klawiatury](docs/images/keyboard.png) | ![Makieta pisania gestami](docs/images/glide-typing.png) |
+
+![Paleta i dźwięki](docs/images/palette-and-sounds.png)
+
+## Co nowego w 0.2.0
+
+- **Nowa baza: FlorisBoard 0.5.0-rc02.** Wcześniejsze wydania (0.1.x) powstały na gałęzi rozwojowej 0.6, w której
+  **w ogóle nie ma pisania gestami**. Wcześniejszy README twierdził inaczej i było to nieprawdą. Ta baza ma działający
+  silnik pisania gestami.
+- **Domyślnie polski**: układ QWERTY `pl-PL` z ą ć ę ł ń ó ś ź ż w dymkach długiego naciśnięcia oraz wbudowany
+  słownik polski (ok. 49 600 słów, z listy [FrequencyWords](https://github.com/hermitdave/FrequencyWords),
+  CC-BY-SA-4.0). Napędza podpowiedzi słów i dopasowanie słów przy pisaniu gestami. Angielski nadal działa.
+- **Minimalistyczne motywy**: *Cyborg Minimal* i *Cyborg Minimal (borderless)* mają tę samą szaro-pomarańczową paletę
+  i pomarańczową ścieżkę gestów na płaskim, ciemnym tle, bez obrazu robota.
+- Kod wersji jest wyższy niż w 0.1.3, więc instaluje się jako aktualizacja.
+
+## Co dodano do FlorisBoard
+
+- **Motywy** „Cyborg (robot)", „Cyborg Minimal" i warianty bez obramowań: ciemne, prawie nieprzezroczyste klawisze,
+  litery o średniej grubości, spacja i Enter w kształcie pigułki, pomarańczowy stan wciśnięcia, akcenty i **ścieżka gestów**.
+  Wybierzesz je w ustawieniach motywu klawiatury.
+- **Tło z robotem** w motywach „Cyborg (robot)" (`images/cyborg_robot.jpg`), przyciemnione, by litery były czytelne.
+- **Ikona i nazwa**: adaptacyjna ikona launchera (głowa robota, której usta to rząd klawiszy, z wersją monochromatyczną),
+  aplikacja nazywa się *CyborgBoard*.
+- **Mechaniczne dźwięki pisania**: cztery syntetyzowane próbki (klawisz, spacja, Enter, Backspace)
+  w `app/src/main/res/raw/cyb_*.wav`, odtwarzane przez `SoundPool` z lekką losową zmianą wysokości.
+  Włączysz je w ustawieniach opinii przy pisaniu.
+- **Słownik polski i domyślny układ polski** (patrz wyżej).
+- Reszta (pisanie gestami, schowek, emoji, tryb jednej ręki, zmiana rozmiaru itd.) pochodzi z FlorisBoard.
+
+Pliki motywów: `app/src/main/assets/ime/theme/org.florisboard.themes/stylesheets/floris_cyborg*.json`.
+
+## Instalacja
+
+1. Zbuduj APK (poniżej) albo pobierz go z wydania, jeśli zostanie opublikowane.
+2. Skopiuj plik na telefon, otwórz go i zezwól na instalację z tego źródła.
+3. Włącz klawiaturę w ustawieniach Androida, a w jej ustawieniach wybierz motyw **Cyborg**.
+
+Wersja debug ma identyfikator aplikacji `dev.patrickgold.florisboard.debug`, więc instaluje się obok
+zwykłego FlorisBoard. Jest podpisana kluczem debugowym i nie nadaje się do Google Play.
+
+## Budowanie
+
+Wymagania: JDK 17+, Android SDK, NDK i CMake wymagane przez projekt oraz Rust z celem
+`aarch64-linux-android`. **Najłatwiej na Linuksie lub w WSL**; na Windowsie Rust wymaga Visual Studio
+Build Tools (`link.exe`). Trzymaj krótką ścieżkę projektu (Windows ma limit 260 znaków).
+
+```bash
+echo "sdk.dir=$HOME/android-sdk" > local.properties
+./gradlew assembleDebug
+# APK: app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Stan projektu
+
+Build kończy się powodzeniem, ale **projekt nie był jeszcze testowany na prawdziwym telefonie**, także pisanie
+gestami i polskie podpowiedzi. Podpowiedzi to proste dopasowanie prefiksu na liście frekwencyjnej (bez uczenia się
+i gramatyki). Dźwięki są syntetyzowane i mogą wymagać strojenia na słuch. Tylko arm64-v8a.
+
+## Autorzy i licencja
+
+Na bazie [FlorisBoard](https://github.com/florisboard/florisboard) (Patrick Goldinger i współautorzy),
+licencja Apache-2.0 (zob. [LICENSE](LICENSE)). Oryginalny README: [docs/UPSTREAM-README.md](docs/UPSTREAM-README.md).
+Lista słów polskich: FrequencyWords (Hermit Dave, na bazie OpenSubtitles), CC-BY-SA-4.0.
+Projekt nie jest powiązany z FlorisBoard ani z Google.
