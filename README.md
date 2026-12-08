@@ -21,9 +21,12 @@ user-configurable there), so this project ships a complete keyboard instead.
 
 ## What is added on top of FlorisBoard
 
-- **Theme "Cyborg (grey-orange)"** and a borderless variant: translucent "glass" keys with hairline borders,
+- **Theme "Cyborg (grey-orange)"** and a borderless variant: dark, almost opaque keys (94 %) with hairline borders, medium-weight 24 sp letters,
   pill-shaped Space and Enter keys, orange pressed state and accents, orange **glide trail**
   (`glide-trail` rule) and drag marker.
+- **Readability first**: the robot is dimmed and only shows around and between the keys. Worst-case contrast,
+  computed against the brightest pixel of the background: letters 16.8:1, hints 12.4:1, suggestions 18.1:1,
+  pressed key 8.2:1, key preview popup 16.5:1, Enter 7.3:1 (WCAG AAA needs 7:1).
 - **Robot background**: a drawn cyborg robot with a glowing eye sits behind the keys
   (`images/cyborg_robot.jpg`, applied through the theme's `window` `background-image`).
   Built-in themes could not use images before; `FlorisAssetResolver.kt` now copies bundled assets to the cache.

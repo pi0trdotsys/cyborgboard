@@ -21,9 +21,12 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 
 ## Co dodano do FlorisBoard
 
-- **Motyw „Cyborg (grey-orange)"** i wariant bez obramowań: półprzezroczyste „szklane" klawisze z cienką
-  ramką, spacja i Enter w kształcie pigułki, pomarańczowy stan wciśnięcia i akcenty, pomarańczowa
+- **Motyw „Cyborg (grey-orange)"** i wariant bez obramowań: ciemne, prawie nieprzezroczyste klawisze (94 %) z cienką
+  ramką, litery 24 sp o średniej grubości, spacja i Enter w kształcie pigułki, pomarańczowy stan wciśnięcia i akcenty, pomarańczowa
   **ścieżka gestów** (reguła `glide-trail`) oraz znacznik przeciągania.
+- **Czytelność przede wszystkim**: robot jest przyciemniony i widać go tylko wokół klawiszy i między nimi.
+  Najgorszy możliwy kontrast, liczony względem najjaśniejszego piksela tła: litery 16,8:1, podpowiedzi klawiszy 12,4:1,
+  sugestie 18,1:1, wciśnięty klawisz 8,2:1, dymek podglądu 16,5:1, Enter 7,3:1 (WCAG AAA wymaga 7:1).
 - **Tło z robotem**: narysowany robot-cyborg ze świecącym okiem za klawiszami
   (`images/cyborg_robot.jpg`, ustawiany przez `background-image` w regule `window`).
   Wbudowane motywy nie mogły wcześniej używać obrazów; `FlorisAssetResolver.kt` kopiuje teraz zasoby do pamięci podręcznej.

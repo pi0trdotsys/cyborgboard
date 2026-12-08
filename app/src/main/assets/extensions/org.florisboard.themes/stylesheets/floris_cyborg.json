@@ -7,9 +7,9 @@
     "--secondary-variant": "#6b3a10",
     "--background": "#121315",
     "--background-variant": "#1a1b1e",
-    "--surface": "#1a1c20c2",
-    "--surface-variant": "#ff7a1a59",
-    "--popup-surface": "#202328f2",
+    "--surface": "#14161af2",
+    "--surface-variant": "#7a3a0af5",
+    "--popup-surface": "#1c1f24ff",
     "--focused-popup-surface": "#ff7a1a",
     "--drag-marker": "rgb(255,122,26)",
     "--spacer-color": "rgba(255, 255, 255, 0.25)",
@@ -18,10 +18,10 @@
     "--incognito-icon-color": "#ffffff11",
     "--on-primary": "#1a0d00",
     "--on-background-disabled": "#dcdcdc48",
-    "--on-background": "#e8e9eb",
-    "--on-surface": "#e8e9eb",
+    "--on-background": "#ffffff",
+    "--on-surface": "#ffffff",
     "--key-border": "#ffffff24",
-    "--on-surface-variant": "#ffffff73",
+    "--on-surface-variant": "#ffffffd9",
 
     "--shape": "rounded-corner(14dp, 14dp, 14dp, 14dp)",
     "--shape-variant": "rounded-corner(18dp, 18dp, 18dp, 18dp)",
@@ -70,7 +70,8 @@
     "foreground": "var(--on-surface)",
     "border-color": "var(--key-border)",
     "border-width": "1dp",
-    "font-size": "22sp",
+    "font-size": "24sp",
+    "font-weight": "medium",
     "shape": "var(--shape)",
     "shadow-elevation": "0dp",
     "text-max-lines": "1"
@@ -83,22 +84,22 @@
   "key[code=10]": {
     "shape": "rounded-corner(50%, 50%, 50%, 50%)",
     "background": "var(--primary)",
-    "foreground": "var(--on-surface)"
+    "foreground": "var(--on-primary)"
   },
   "key[output=`@k3:action/enter`]": {
     "shape": "rounded-corner(50%, 50%, 50%, 50%)",
     "background": "var(--primary)",
-    "foreground": "var(--on-surface)"
+    "foreground": "var(--on-primary)"
   },
   "key[code=10]:pressed": {
     "shape": "rounded-corner(50%, 50%, 50%, 50%)",
-    "background": "var(--primary-variant)",
-    "foreground": "var(--on-surface)"
+    "background": "var(--secondary)",
+    "foreground": "var(--on-primary)"
   },
   "key[output=`@k3:action/enter`]:pressed": {
     "shape": "rounded-corner(50%, 50%, 50%, 50%)",
-    "background": "var(--primary-variant)",
-    "foreground": "var(--on-surface)"
+    "background": "var(--secondary)",
+    "foreground": "var(--on-primary)"
   },
   "key[code=32]": {
     "background": "var(--surface)",
@@ -153,6 +154,7 @@
   },
 
   "smartbar": {
+    "background": "#0c0d10f0",
     "font-size": "18sp"
   },
   "smartbar-shared-actions-toggle": {
