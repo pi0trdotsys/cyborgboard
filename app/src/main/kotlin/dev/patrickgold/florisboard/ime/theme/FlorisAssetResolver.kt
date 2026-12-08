@@ -16,6 +16,8 @@
 
 package dev.patrickgold.florisboard.ime.theme
 
+import dev.patrickgold.florisboard.ime.io.FlorisRef
+import dev.patrickgold.florisboard.ime.io.Storage
 import dev.patrickgold.florisboard.ime.io.canonicalizeOrNull
 import dev.patrickgold.florisboard.lib.devtools.flogError
 import org.florisboard.lib.snygg.value.SnyggAssetResolver
@@ -28,8 +30,11 @@ class FlorisAssetResolver(val theme: ThemeController.Theme) : SnyggAssetResolver
         require(uri.scheme == "flex")
         require(uri.authority.isNullOrEmpty())
         val extensionRef = checkNotNull(theme.extensionRef) { "Loaded directory was null" }
-        check(extensionRef.isCache || extensionRef.isInternal)
         val storage = checkNotNull(theme.storage) { "Storage was null" }
+        if (extensionRef.isAssets) {
+            return@runCatching resolveBundledAsset(storage, extensionRef, uri.path ?: "")
+        }
+        check(extensionRef.isCache || extensionRef.isInternal)
         // resolve implies within storage bounds & exists
         val (fs, extPath) = storage.resolve(extensionRef)
         val assetPath = fs.canonicalizeOrNull(
@@ -45,5 +50,31 @@ class FlorisAssetResolver(val theme: ThemeController.Theme) : SnyggAssetResolver
         assetPath.toString()
     }.onFailure { exception ->
         flogError { "FlorisAssetResolver failed to resolve URI '$uri'\n  error: ${exception.message}\n  with:  $theme" }
+    }
+
+    /**
+     * Bundled (APK) assets are not regular files, so they are copied once into the cache directory and
+     * the absolute path of that copy is returned. This allows built-in themes to use images and fonts.
+     */
+    private fun resolveBundledAsset(storage: Storage, extensionRef: FlorisRef, relPath: String): String {
+        val rel = relPath.removePrefix("/")
+        require(rel.isNotEmpty() && rel.split('/').none { it == ".." || it.isEmpty() }) { "Invalid asset path '$rel'" }
+        val srcRef = extensionRef.subRef(rel)
+        val srcMeta = checkNotNull(storage.metadataOrNull(srcRef)) { "Bundled asset '$rel' does not exist" }
+        check(srcMeta.isRegularFile) { "Bundled asset '$rel' is not a file" }
+        val extKey = extensionRef.relativeTo(FlorisRef.assets("/"))
+        val baseRef = FlorisRef.cache("bundled-theme-assets")
+        val extDir = baseRef.subRef(extKey)
+        val dstRef = extDir.subRef(rel)
+        val cachedSize = storage.metadataOrNull(dstRef)?.size
+        if (cachedSize == null || cachedSize != srcMeta.size) {
+            storage.mkdirs(extDir)
+            val parts = rel.split('/')
+            if (parts.size > 1) storage.mkdirs(extDir.subRef(parts.dropLast(1).joinToString("/")))
+            storage.copy(srcRef, dstRef)
+        }
+        val (fs, path) = storage.resolve(dstRef)
+        check(fs.metadataOrNull(path)?.isRegularFile == true) { "Cached asset copy missing" }
+        return path.toString()
     }
 }

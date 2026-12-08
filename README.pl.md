@@ -15,20 +15,26 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 |---|---|
 | ![Makieta klawiatury](docs/images/keyboard.png) | ![Makieta pisania gestami](docs/images/glide-typing.png) |
 
+![Grafika tła z robotem](docs/images/robot-background.png)
+
 ![Paleta i dźwięki](docs/images/palette-and-sounds.png)
 
 ## Co dodano do FlorisBoard
 
-- **Motyw „Cyborg (grey-orange)"** i wariant bez obramowań: grafitowe klawisze, pomarańczowy Enter
-  i akcenty, pomarańczowa **ścieżka gestów** (reguła `glide-trail`) oraz znacznik przeciągania.
+- **Motyw „Cyborg (grey-orange)"** i wariant bez obramowań: półprzezroczyste „szklane" klawisze z cienką
+  ramką, spacja i Enter w kształcie pigułki, pomarańczowy stan wciśnięcia i akcenty, pomarańczowa
+  **ścieżka gestów** (reguła `glide-trail`) oraz znacznik przeciągania.
+- **Tło z robotem**: narysowany robot-cyborg ze świecącym okiem za klawiszami
+  (`images/cyborg_robot.jpg`, ustawiany przez `background-image` w regule `window`).
+  Wbudowane motywy nie mogły wcześniej używać obrazów; `FlorisAssetResolver.kt` kopiuje teraz zasoby do pamięci podręcznej.
   Pliki: `app/src/main/assets/extensions/org.florisboard.themes/stylesheets/floris_cyborg*.json`.
 - **Mechaniczne dźwięki pisania**: cztery syntetyzowane próbki (klawisz, spacja, Enter, Backspace)
   w `app/src/main/res/raw/cyb_*.wav`, odtwarzane przez `SoundPool` z lekką losową zmianą wysokości.
   Zmiana w pliku `AndroidInteractionController.kt`. Włączysz je w *Settings → Input feedback → Enable audio feedback* (w polskim interfejsie: ustawienia opinii przy pisaniu).
 - Reszta (pisanie gestami, podpowiedzi, polski układ, schowek, emoji itd.) pochodzi z FlorisBoard.
 
-Opcjonalnie: `docs/images/background.png` to tło z metalowych paneli i układów scalonych (1080×750).
-Sam motyw Cyborg używa jednolitych kolorów; obraz służy do funkcji Gboard *Mój motyw → obraz*.
+Opcjonalnie: `docs/images/background.png` to osobne tło z metalowych paneli i układów scalonych (1080×750)
+dla funkcji Gboard *Mój motyw → obraz*. Surowa grafika robota: `docs/images/robot-background.png`.
 
 ## Instalacja
 

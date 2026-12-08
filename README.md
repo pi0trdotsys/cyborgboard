@@ -15,20 +15,26 @@ user-configurable there), so this project ships a complete keyboard instead.
 |---|---|
 | ![Keyboard mockup](docs/images/keyboard.png) | ![Glide typing mockup](docs/images/glide-typing.png) |
 
+![Robot background artwork](docs/images/robot-background.png)
+
 ![Palette and sounds](docs/images/palette-and-sounds.png)
 
 ## What is added on top of FlorisBoard
 
-- **Theme "Cyborg (grey-orange)"** and a borderless variant: graphite keys, orange Enter key and
-  accents, orange **glide trail** (`glide-trail` rule) and drag marker.
+- **Theme "Cyborg (grey-orange)"** and a borderless variant: translucent "glass" keys with hairline borders,
+  pill-shaped Space and Enter keys, orange pressed state and accents, orange **glide trail**
+  (`glide-trail` rule) and drag marker.
+- **Robot background**: a drawn cyborg robot with a glowing eye sits behind the keys
+  (`images/cyborg_robot.jpg`, applied through the theme's `window` `background-image`).
+  Built-in themes could not use images before; `FlorisAssetResolver.kt` now copies bundled assets to the cache.
   Files: `app/src/main/assets/extensions/org.florisboard.themes/stylesheets/floris_cyborg*.json`.
 - **Mechanical typing sounds**: four synthesised samples (key, space, enter, backspace) in
   `app/src/main/res/raw/cyb_*.wav`, played through `SoundPool` with a small random pitch variation.
   Change: `AndroidInteractionController.kt`. Enable them in *Settings → Input feedback → Enable audio feedback*.
 - Everything else (glide typing, suggestions, Polish layout, clipboard, emoji, …) comes from FlorisBoard.
 
-Optional: `docs/images/background.png` is a metal-panel / circuit background (1080×750). The Cyborg theme
-itself uses plain colours; the image is meant for Gboard's *My theme → image* feature.
+Optional: `docs/images/background.png` is a separate metal-panel / circuit background (1080×750) for Gboard's
+*My theme → image* feature. The raw robot artwork is in `docs/images/robot-background.png`.
 
 ## Install
 
