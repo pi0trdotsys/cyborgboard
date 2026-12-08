@@ -10,6 +10,18 @@
   },
   "themes": [
     {
+      "id": "floris_cyborg",
+      "label": "Cyborg (grey-orange)",
+      "authors": [ "cyborgboard" ],
+      "isNight": true
+    },
+    {
+      "id": "floris_cyborg_borderless",
+      "label": "Cyborg (Borderless)",
+      "authors": [ "cyborgboard" ],
+      "isNight": true
+    },
+    {
       "id": "floris_day",
       "label": "Floris Day",
       "authors": [ "patrickgold" ],

@@ -65,3 +65,7 @@ debug/
 target/
 **/*.rs.bk
 *.pdb
+
+# CyborgBoard local
+dist/
+build.log

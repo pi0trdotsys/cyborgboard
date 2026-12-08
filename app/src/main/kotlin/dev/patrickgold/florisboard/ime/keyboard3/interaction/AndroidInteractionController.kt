@@ -17,7 +17,9 @@
 package dev.patrickgold.florisboard.ime.keyboard3.interaction
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.SoundPool
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewConfiguration
@@ -28,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceModel
 import dev.patrickgold.florisboard.ime.keyboard3.ImeActions
 import dev.patrickgold.florisboard.ime.keyboard3.interaction.InteractionController.ToastHandle
@@ -55,6 +58,26 @@ private class AndroidInteractionController(
     systemTimingOptionsFlow: StateFlow<InteractionTimingOptions>,
 ) : InteractionController {
     override val activeSystemTimingOptions: StateFlow<InteractionTimingOptions> = systemTimingOptionsFlow
+
+    private val loadedIds = java.util.Collections.synchronizedSet(mutableSetOf<Int>())
+    private val soundIds = mutableMapOf<Int, Int>()
+    private val soundPool: SoundPool? = context.get()?.let { ctx ->
+        SoundPool.Builder()
+            .setMaxStreams(6)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            .build()
+            .also { pool ->
+                pool.setOnLoadCompleteListener { _, id, status -> if (status == 0) loadedIds.add(id) }
+                for (res in intArrayOf(R.raw.cyb_key, R.raw.cyb_space, R.raw.cyb_enter, R.raw.cyb_back)) {
+                    soundIds[res] = pool.load(ctx.applicationContext, res, 1)
+                }
+            }
+    }
 
     override val activeTimingOptions = combine(
         activeSystemTimingOptions,
@@ -140,12 +163,6 @@ private class AndroidInteractionController(
         val composeView = composeView.get() ?: return
         if (!composeView.isSoundEffectsEnabled) return
         val audioManager = audioManager.get() ?: return
-        val effect = when (output) {
-            ImeActions.Backspace -> AudioManager.FX_KEYPRESS_DELETE
-            ImeActions.Enter -> AudioManager.FX_KEYPRESS_RETURN
-            InteractionTimingOptions.ASCII_SPACE -> AudioManager.FX_KEYPRESS_SPACEBAR
-            else -> AudioManager.FX_KEYPRESS_STANDARD
-        }
         val factor = when (kind) {
             InteractionKind.KeyPress -> 1.0
             InteractionKind.KeyRelease -> 0.7
@@ -155,7 +172,27 @@ private class AndroidInteractionController(
             InteractionKind.TextHandleMove -> 0.4
         }
         val volume = (feedbackOptions.getAudioVolume() * factor) / 100.0
-        if (volume in 0.01..1.00) {
+        if (volume !in 0.01..1.00) return
+        val pool = soundPool ?: return
+        val resId = when (output) {
+            ImeActions.Backspace -> R.raw.cyb_back
+            ImeActions.Enter -> R.raw.cyb_enter
+            InteractionTimingOptions.ASCII_SPACE -> R.raw.cyb_space
+            else -> R.raw.cyb_key
+        }
+        val soundId = soundIds[resId]
+        if (soundId != null && loadedIds.contains(soundId)) {
+            // slight pitch variation so repeated keys do not sound identical
+            val rate = (0.94f + Math.random().toFloat() * 0.12f)
+            pool.play(soundId, volume.toFloat(), volume.toFloat(), 1, 0, rate)
+        } else {
+            // fallback to the system effect while custom samples are still loading
+            val effect = when (output) {
+                ImeActions.Backspace -> AudioManager.FX_KEYPRESS_DELETE
+                ImeActions.Enter -> AudioManager.FX_KEYPRESS_RETURN
+                InteractionTimingOptions.ASCII_SPACE -> AudioManager.FX_KEYPRESS_SPACEBAR
+                else -> AudioManager.FX_KEYPRESS_STANDARD
+            }
             audioManager.playSoundEffect(effect, volume.toFloat())
         }
     }
