@@ -62,7 +62,7 @@ Build Tools (`link.exe`). Trzymaj krótką ścieżkę projektu (Windows ma limit
 
 ```bash
 echo "sdk.dir=$HOME/android-sdk" > local.properties
-./gradlew assembleDebug -Pandroid.injected.build.abi=arm64-v8a
+./gradlew assembleDebug
 # APK: app/build/intermediates/apk/debug/app-debug.apk
 ```
 

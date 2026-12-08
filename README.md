@@ -62,7 +62,7 @@ Visual Studio Build Tools (`link.exe`). Keep the path short (Windows has a 260-c
 
 ```bash
 echo "sdk.dir=$HOME/android-sdk" > local.properties
-./gradlew assembleDebug -Pandroid.injected.build.abi=arm64-v8a
+./gradlew assembleDebug
 # APK: app/build/intermediates/apk/debug/app-debug.apk
 ```
 
