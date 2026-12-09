@@ -22,6 +22,7 @@ import android.text.TextUtils
 import android.view.KeyEvent
 import android.view.inputmethod.InputConnection
 import androidx.compose.runtime.staticCompositionLocalOf
+import dev.patrickgold.florisboard.FlorisApplication
 import dev.patrickgold.florisboard.FlorisImeService
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.ime.ImeUiMode
@@ -45,6 +46,7 @@ import dev.patrickgold.florisboard.ime.media.emoji.EmojiSuggestionType
 import dev.patrickgold.florisboard.ime.nlp.BreakIterators
 import dev.patrickgold.florisboard.ime.nlp.ClipboardSuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
+import dev.patrickgold.florisboard.ime.nlp.latin.DiacriticAutocorrect
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.lib.FlorisLocale
 import dev.patrickgold.florisboard.lib.devtools.flogDebug
@@ -62,6 +64,8 @@ import org.k3lp.lib.text.K3Descriptor
 import org.k3lp.lib.text.K3String
 import org.k3lp.lib.text.K3StringOrDescriptor
 import org.k3lp.lib.text.asK3String
+import org.k3lp.lib.text.normalize
+import org.k3lp.lib.text.unicode.NormalizationForm
 import org.k3lp.model.K3Model
 import org.k3lp.model.layer.K3LayerId
 import org.k3lp.runtime.K3Content
@@ -317,9 +321,50 @@ class ImeController(
         }
 
         override fun emitText(value: K3String) {
+            if (value.toText() == " ") {
+                autocorrectDiacriticBeforeSpace()
+            }
             super.emitText(value)
             expectedContentQueue.push(state.content)
             reevaluateInputShiftState()
+        }
+
+        /**
+         * Polish diacritic autocorrect on space (CyborgBoard).
+         *
+         * If the word directly before the cursor has an unambiguous
+         * diacritic correction (`zrobic` -> `zrobić`), the word is replaced
+         * in [K3Content.inputContext] *before* the space is emitted, so the
+         * runtime commits the corrected word plus the space in one go.
+         * The input context must be fixed here and not in the editor
+         * afterwards: every following keystroke re-commits the whole input
+         * context, which would silently revert an editor-only fix.
+         *
+         * Guards: only for the space key (handled by the caller), only with
+         * a collapsed cursor, never in raw editors (passwords, numbers, …)
+         * and never in incognito mode. The dictionary lookup itself is
+         * synchronous and lock-free, so this never suspends or blocks.
+         */
+        private fun autocorrectDiacriticBeforeSpace() {
+            if (!prefs.suggestion.diacriticAutocorrectEnabled.get()) return
+            if (state.editor.info.isRawInputEditor) return
+            if (state.flags.isIncognitoMode) return
+            if (state.content.selection.isNotCollapsed()) return
+            val textBefore = state.content.surroundingText.textBefore
+            val word = DiacriticAutocorrect.extractWordBeforeCursor(textBefore) ?: return
+            val app = runCatching { FlorisApplication.getHack() }.getOrNull() ?: return
+            val correction = app.nlpManager.value.getDiacriticCorrection(
+                word = word,
+                subtype = app.subtypeManager.value.activeSubtype,
+                isPrivateSession = state.flags.isIncognitoMode,
+            ) ?: return
+            val correctedBefore = DiacriticAutocorrect.replaceWordAtEnd(textBefore, word, correction)
+            state = state.copy(
+                content = state.content.copy(
+                    inputContext = correctedBefore.asK3String().normalize(NormalizationForm.NFD),
+                ),
+            )
+            flogDebug { "Diacritic autocorrect: '$word' -> '$correction'" }
         }
 
         override fun emitDescriptor(descriptor: K3Descriptor) {
