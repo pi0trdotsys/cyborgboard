@@ -60,9 +60,13 @@ class NlpManager(context: Context) {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val clipboardSuggestionProvider = ClipboardSuggestionProvider(context)
     private val emojiSuggestionProvider = EmojiSuggestionProvider(context)
+    // Direct reference to the Latin provider (the same instance as in the
+    // providers map below), so the synchronous diacritic-autocorrect path
+    // does not have to go through the suspending provider lookup.
+    private val latinProvider = LatinLanguageProvider(context)
     private val providers = guardedByLock {
         mapOf(
-            LatinLanguageProvider.ProviderId to ProviderInstanceWrapper(LatinLanguageProvider(context)),
+            LatinLanguageProvider.ProviderId to ProviderInstanceWrapper(latinProvider),
             //HanShapeBasedLanguageProvider.ProviderId to ProviderInstanceWrapper(HanShapeBasedLanguageProvider(context)),
         )
     }
@@ -247,6 +251,21 @@ class NlpManager(context: Context) {
 
     fun getAutoCommitCandidate(): SuggestionCandidate? {
         return activeCandidates.firstOrNull { it.isEligibleForAutoCommit }
+    }
+
+    /**
+     * Unambiguous Polish diacritic autocorrect for [word] (see
+     * [LatinLanguageProvider.getDiacriticCorrection]).
+     *
+     * Synchronous and lock-free on purpose: it is called from the input
+     * path when the user presses space. Only the Polish subtype corrects
+     * (other languages have no diacritic dictionary); [isPrivateSession]
+     * disables correction in password/incognito fields.
+     */
+    fun getDiacriticCorrection(word: String, subtype: Subtype, isPrivateSession: Boolean): String? {
+        if (isPrivateSession) return null
+        if (subtype.primaryLocale.language != "pl") return null
+        return latinProvider.getDiacriticCorrection(word, subtype.primaryLocale.language, isPrivateSession)
     }
 
     fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean {

@@ -637,6 +637,15 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "suggestion__enabled",
             default = false,
         )
+        // Unambiguous Polish diacritic autocorrect on space (CyborgBoard):
+        // `zrobic` + space -> `zrobić`. Only corrects when exactly one
+        // dictionary word matches, never in password/incognito fields.
+        // Default on: the keyboard is Polish-first and the rule is
+        // deliberately conservative (see DiacriticAutocorrect).
+        val diacriticAutocorrectEnabled = boolean(
+            key = "suggestion__diacritic_autocorrect_enabled",
+            default = true,
+        )
         val displayMode = enum(
             key = "suggestion__display_mode",
             default = CandidatesDisplayMode.DYNAMIC_SCROLLABLE,
