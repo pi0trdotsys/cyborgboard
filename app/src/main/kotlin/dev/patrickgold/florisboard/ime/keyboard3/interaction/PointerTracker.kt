@@ -58,6 +58,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.k3lp.lib.text.K3StringOrDescriptor
 import org.k3lp.model.K3Model
 import org.k3lp.model.layer.K3LayerId
 import kotlin.math.pow
@@ -86,6 +87,12 @@ sealed interface TrackedPointer {
         override val downKey: TouchKey,
         val longPress: LongPress,
         val repeatJob: Job?,
+        /**
+         * True once the direct-diacritic job has committed its output for this
+         * pointer. [handleUp] must then not emit anything anymore (neither
+         * the base letter nor a popup key).
+         */
+        val directCommitted: Boolean = false,
     ) : TrackedPointer
 }
 
@@ -114,6 +121,7 @@ class PointerTracker(
     val interactionController: InteractionController,
     val showSimplePopups: Boolean,
     val peekDistanceSqMin: Float,
+    val directDiacriticEnabled: Boolean = false,
 ) {
     private val mutationGuard = Mutex()
 
@@ -200,6 +208,16 @@ class PointerTracker(
                             size = Size(w, h),
                         )
                     }
+                    // Direct Polish diacritic: if enabled and this key's default
+                    // long-press popup key is exactly the expected diacritic,
+                    // commit it straight away instead of opening the popup.
+                    // Any other key keeps the classic extended popup behaviour.
+                    val directOutput = if (directDiacriticEnabled) {
+                        DirectDiacritic.resolveDirectOutput(
+                            downKey.attrs.output,
+                            downKey.extendedPopupKeys.map { it.data.output },
+                        )
+                    } else null
                     LongPress(
                         anchorBounds = anchorBounds,
                         simpleBounds = if (showSimplePopups && downKey.isSuitableForSimplePopup) {
@@ -208,12 +226,15 @@ class PointerTracker(
                             )
                         } else Rect.Zero,
                         simpleLabel = downKey.display,
-                        simpleIndicateExtended = downKey.isSuitableForExtendedPopup,
+                        simpleIndicateExtended = directOutput == null && downKey.isSuitableForExtendedPopup,
                         extendedBounds = Rect.Zero,
                         extendedKeys = downKey.extendedPopupKeys,
                         extendedFocusedIndex = 0,
-                        extendedJob = if (downKey.isSuitableForExtendedPopup) {
+                        extendedJob = if (directOutput == null && downKey.isSuitableForExtendedPopup) {
                             launchExtendedLongPressJob(longPressTimeout)
+                        } else null,
+                        directJob = if (directOutput != null) {
+                            launchDirectDiacriticJob(longPressTimeout, directOutput)
                         } else null,
                     )
                 } else LongPress.None,
@@ -284,6 +305,18 @@ class PointerTracker(
         }
         trackedOutputPointer.value?.takeIf { it.id == move.id }?.let { trackedPointer ->
             val longPress = trackedPointer.longPress
+            if (longPress.directJob != null && !trackedPointer.directCommitted) {
+                // Moving the finger during the hold cancels the direct commit,
+                // so an accidental slide cannot type a diacritic. Lifting the
+                // finger afterwards types the base letter, as usual.
+                val distanceSq = (move.position - trackedPointer.down.position).getDistanceSquared()
+                if (distanceSq >= peekDistanceSqMin) {
+                    longPress.directJob.cancel()
+                    trackedOutputPointer.value = trackedPointer.copy(
+                        longPress = longPress.copy(directJob = null),
+                    )
+                }
+            }
             if (longPress.shouldShowExtendedPopup()) {
                 val position = move.position.normalized(size).let { position ->
                     Offset(
@@ -323,9 +356,12 @@ class PointerTracker(
         }
         trackedOutputPointer.value?.takeIf { it.id == up.id }?.let { trackedPointer ->
             trackedPointer.longPress.extendedJob?.cancel()
+            trackedPointer.longPress.directJob?.cancel()
             trackedPointer.repeatJob?.cancel()
             imeController.updateState {
                 val output = when {
+                    // The direct diacritic was already committed on long press.
+                    trackedPointer.directCommitted -> null
                     trackedPointer.downKey == trackedMultiTapSeq.value?.touchKey -> null
                     trackedPointer.longPress.shouldShowExtendedPopup() -> {
                         trackedPointer.longPress.extendedKeys.getOrNull(trackedPointer.longPress.extendedFocusedIndex)
@@ -393,6 +429,7 @@ class PointerTracker(
         cancelMultiTap()
         val trackedPointer = trackedOutputPointer.getAndUpdate { null } ?: return
         trackedPointer.longPress.extendedJob?.cancel()
+        trackedPointer.longPress.directJob?.cancel()
         trackedPointer.repeatJob?.cancel()
     }
 
@@ -403,6 +440,38 @@ class PointerTracker(
 
     private fun Offset.normalized(size: IntSize): Offset {
         return Offset(x / size.width, y / size.height)
+    }
+
+    context(scope: CoroutineScope)
+    private fun launchDirectDiacriticJob(
+        longPressTimeout: Duration,
+        directOutput: K3StringOrDescriptor,
+    ): Job = scope.launch(Dispatchers.Default) {
+        delay(longPressTimeout)
+        mutateLocked {
+            val trackedPointer = trackedOutputPointer.value ?: return@mutateLocked
+            // Same as the extended long-press job: a pending multi-tap must not
+            // fire after the diacritic was committed.
+            trackedMultiTapSeq.value?.let { multiTapSeq ->
+                multiTapSeq.commitJob?.cancel()
+                trackedMultiTapSeq.value = null
+            }
+            imeController.updateState {
+                emit(directOutput)
+            }
+            // One commit per hold: mark the pointer consumed so lifting the
+            // finger does not emit the base letter as well, and so the
+            // (non-repeatable) letter key cannot repeat while still held.
+            // Also hide the simple key preview, which would otherwise keep
+            // showing the base letter while the finger is still down.
+            trackedOutputPointer.value = trackedPointer.copy(
+                directCommitted = true,
+                longPress = trackedPointer.longPress.copy(
+                    simpleBounds = Rect.Zero,
+                    directJob = null,
+                ),
+            )
+        }
     }
 
     context(scope: CoroutineScope)
@@ -446,11 +515,15 @@ fun rememberPointerTracker(
     val interactionController = LocalInteractionController.current
 
     val showSimplePopups by prefs.keyboard.popupEnabled.collectAsState()
+    val directDiacriticEnabled by prefs.keyboard.longPressDirectDiacritic.collectAsState()
     // TODO make configurable
     val peekDistanceSqMin = with(density) { 30.dp.toPx().pow(2) }
 
-    val pointerTracker = remember(touchKeyboard, showSimplePopups) {
-        PointerTracker(touchKeyboard, imeController, interactionController, showSimplePopups, peekDistanceSqMin)
+    val pointerTracker = remember(touchKeyboard, showSimplePopups, directDiacriticEnabled) {
+        PointerTracker(
+            touchKeyboard, imeController, interactionController,
+            showSimplePopups, peekDistanceSqMin, directDiacriticEnabled,
+        )
     }
 
     return pointerTracker
