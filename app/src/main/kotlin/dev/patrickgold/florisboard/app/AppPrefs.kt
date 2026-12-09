@@ -667,12 +667,12 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         )
         val dayThemeId = custom(
             key = "theme__day_theme_id",
-            default = extCoreTheme("floris_cyborg"),
+            default = extCoreTheme("floris_retro"),
             serializer = ExtensionComponentName.Serializer,
         )
         val nightThemeId = custom(
             key = "theme__night_theme_id",
-            default = extCoreTheme("floris_cyborg"),
+            default = extCoreTheme("floris_retro"),
             serializer = ExtensionComponentName.Serializer,
         )
         val accentColor = custom(
