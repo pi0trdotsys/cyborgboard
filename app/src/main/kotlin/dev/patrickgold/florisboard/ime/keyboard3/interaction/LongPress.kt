@@ -33,6 +33,12 @@ data class LongPress(
     val extendedKeys: List<TouchPopupKey> = emptyList(),
     val extendedFocusedIndex: Int = 0,
     val extendedJob: Job? = null,
+    /**
+     * Job that commits the direct diacritic (see [DirectDiacritic]) once the
+     * long-press timeout elapses. Mutually exclusive with [extendedJob]: when
+     * set, no extended popup is shown for this pointer.
+     */
+    val directJob: Job? = null,
 ) {
     fun shouldShowSimplePopup(): Boolean {
         return !simpleBounds.isEmpty

@@ -484,6 +484,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "keyboard__long_press_timeout",
             default = InteractionTimingOptions.Default.longPressTimeout.inWholeMilliseconds.toInt(),
         )
+        val longPressDirectDiacritic = boolean(
+            key = "keyboard__long_press_direct_diacritic",
+            default = false,
+        )
         val longPressKeyHintEnabled = boolean(
             key = "keyboard__long_press_key_hint_enabled",
             default = TouchModelOptions.Default.longPressKeyHintEnabled,

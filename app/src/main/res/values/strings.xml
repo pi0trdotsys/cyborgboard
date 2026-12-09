@@ -444,6 +444,8 @@
     <string name="pref__keyboard__timeout_pref_use_system_switch" comment="Label of the 'Use system' switch within the long press/multi tap timeout dialogs">Use system</string>
     <string name="pref__keyboard__group_long_press__label" comment="Preference group title">Long press</string>
     <string name="pref__keyboard__long_press_timeout__label" comment="Preference title">Long press timeout</string>
+    <string name="pref__keyboard__long_press_direct_diacritic__label" comment="Preference title">Direct diacritics on long press</string>
+    <string name="pref__keyboard__long_press_direct_diacritic__summary" comment="Preference summary">Holding a letter key types its Polish diacritic directly, e.g. holding A types Ą, without opening the popup</string>
     <string name="pref__keyboard__long_press_key_hint_enabled__label" comment="Preference title">Show hints</string>
     <string name="pref__keyboard__long_press_key_hint_enabled__summary" comment="Preference summary">Displays each key\'s default long press key, if any, as a hint</string>
     <string name="pref__keyboard__long_press_key_hint_placement__label" comment="Preference title">Hint placement</string>
