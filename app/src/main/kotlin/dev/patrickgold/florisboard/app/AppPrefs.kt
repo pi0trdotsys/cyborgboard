@@ -486,7 +486,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         )
         val longPressDirectDiacritic = boolean(
             key = "keyboard__long_press_direct_diacritic",
-            default = false,
+            // CyborgBoard is Polish-first: on by default. It only takes
+            // effect for Polish subtypes (see DirectDiacritic), so other
+            // languages keep the classic long-press popup.
+            default = true,
         )
         val longPressKeyHintEnabled = boolean(
             key = "keyboard__long_press_key_hint_enabled",
