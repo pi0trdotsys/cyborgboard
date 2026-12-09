@@ -17,6 +17,7 @@
 package dev.patrickgold.florisboard.ime.keyboard3.interaction
 
 import dev.patrickgold.florisboard.ime.keyboard3.ImeActions
+import dev.patrickgold.florisboard.lib.FlorisLocale
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.datatest.withData
 import io.kotest.matchers.nulls.shouldBeNull
@@ -24,6 +25,19 @@ import io.kotest.matchers.shouldBe
 import org.k3lp.lib.text.asK3String
 
 class DirectDiacriticTest : FunSpec({
+    context("isPolishSubtype()") {
+        test("Polish subtypes get direct diacritics by default") {
+            DirectDiacritic.isPolishSubtype(FlorisLocale.from("pl")) shouldBe true
+            DirectDiacritic.isPolishSubtype(FlorisLocale.from("pl", "PL")) shouldBe true
+        }
+
+        test("non-Polish subtypes keep the classic popup") {
+            for (tag in listOf("en", "en_US", "de", "cs", "sk", "lt", "sv", "is", "da", "fr", "es")) {
+                DirectDiacritic.isPolishSubtype(FlorisLocale.fromTag(tag)) shouldBe false
+            }
+        }
+    }
+
     context("expectedOutput()") {
         withData(
             nameFn = { (base, _) -> "`$base`" },
@@ -111,6 +125,30 @@ class DirectDiacriticTest : FunSpec({
                 listOf("ß".asK3String()),
             ).shouldBeNull()
             DirectDiacritic.resolveDirectOutput(null, listOf("ą".asK3String())).shouldBeNull()
+        }
+
+        test("popup-default check alone would NOT protect other languages") {
+            // Non-Polish mappings share a popup default with Polish, so
+            // resolveDirectOutput() matches here — the Polish-subtype gate
+            // (isPolishSubtype, checked in rememberPointerTracker) is what
+            // keeps the classic popup for these languages. If this test
+            // starts failing, the gate may no longer be needed; if the gate
+            // is ever removed, these languages lose their popup.
+            // Czech / Slovak / Icelandic: o -> ó (sk/is have more variants)
+            DirectDiacritic.resolveDirectOutput(
+                "o".asK3String(),
+                listOf("ó".asK3String(), "ô".asK3String()),
+            ) shouldBe "ó".asK3String()
+            // Lithuanian / Swedish: s -> ś (both have more variants)
+            DirectDiacritic.resolveDirectOutput(
+                "s".asK3String(),
+                listOf("ś".asK3String(), "š".asK3String()),
+            ) shouldBe "ś".asK3String()
+            // Danish / Faroese: l -> ł (single-variant popup)
+            DirectDiacritic.resolveDirectOutput(
+                "l".asK3String(),
+                listOf("ł".asK3String()),
+            ) shouldBe "ł".asK3String()
         }
     }
 })

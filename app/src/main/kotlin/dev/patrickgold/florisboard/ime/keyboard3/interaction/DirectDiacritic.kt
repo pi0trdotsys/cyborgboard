@@ -16,15 +16,17 @@
 
 package dev.patrickgold.florisboard.ime.keyboard3.interaction
 
+import dev.patrickgold.florisboard.lib.FlorisLocale
 import org.k3lp.lib.text.K3StringOrDescriptor
 import org.k3lp.lib.text.asK3String
 
 /**
  * Direct Polish diacritics on long press (CyborgBoard).
  *
- * When enabled (pref `keyboard__long_press_direct_diacritic`, off by default),
- * holding a letter key for the long-press timeout commits its Polish diacritic
- * straight away, without opening the long-press popup and without sliding.
+ * When enabled (pref `keyboard__long_press_direct_diacritic`, on by default)
+ * and the active subtype is Polish (see [isPolishSubtype]), holding a letter
+ * key for the long-press timeout commits its Polish diacritic straight away,
+ * without opening the long-press popup and without sliding.
  *
  * The mapping is deliberately the *expected* diacritic per base letter, and
  * [resolveDirectOutput] only returns it when the key's default (first)
@@ -33,15 +35,31 @@ import org.k3lp.lib.text.asK3String
  * - `z` -> `ż` (not `ź`, which stays under `x`),
  * - `a` -> `ą` (not `à`).
  *
- * Any key whose popup does not match the expected diacritic (other languages,
- * other layouts, multi-alternative keys without a Polish default) falls back
- * to the classic popup behaviour. Shift/Caps is handled through the map
- * itself: the shifted layer's keys output the uppercase base letter, so
- * `A` -> `Ą`, `C` -> `Ć`, etc. — as long as the popup's default key for the
- * shifted layer is the uppercase diacritic, which needs a device check
- * (see the manual test checklist).
+ * The popup-default check alone does NOT protect other languages: several
+ * non-Polish popup mappings share a default with Polish (e.g. Czech/Slovak/
+ * Icelandic `o` -> `ó`, Lithuanian/Swedish `s` -> `ś`, Danish/Faroese
+ * `l` -> `ł`), so a global default-on would silently take the popup away
+ * from those keys. That is why the pref only takes effect for Polish
+ * subtypes — [isPolishSubtype] is the second gate, checked in
+ * `rememberPointerTracker` alongside the pref. Any key whose popup does not
+ * match the expected diacritic (other layouts, multi-alternative keys
+ * without a Polish default) falls back to the classic popup behaviour.
+ * Shift/Caps is handled through the map itself: the shifted layer's keys
+ * output the uppercase base letter, so `A` -> `Ą`, `C` -> `Ć`, etc. — as
+ * long as the popup's default key for the shifted layer is the uppercase
+ * diacritic, which needs a device check (see the manual test checklist).
  */
 object DirectDiacritic {
+
+    /**
+     * Whether direct diacritics may apply for a subtype with this primary
+     * locale. Only Polish (`pl`, incl. regional variants such as `pl-PL`)
+     * gets direct diacritics by default; every other language keeps the
+     * classic long-press popup.
+     */
+    fun isPolishSubtype(primaryLocale: FlorisLocale): Boolean {
+        return primaryLocale.language == "pl"
+    }
 
     private val byBaseOutput: Map<K3StringOrDescriptor, K3StringOrDescriptor> = mapOf(
         "a".asK3String() to "ą".asK3String(),

@@ -17,6 +17,7 @@
 package dev.patrickgold.florisboard.ime.keyboard3.interaction
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState as collectFlowAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -42,6 +44,7 @@ import dev.patrickgold.florisboard.ime.keyboard3.LocalImeController
 import dev.patrickgold.florisboard.ime.keyboard3.touch.InputShiftState
 import dev.patrickgold.florisboard.ime.keyboard3.touch.TouchKey
 import dev.patrickgold.florisboard.ime.keyboard3.touch.TouchKeyboard
+import dev.patrickgold.florisboard.subtypeManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -515,7 +518,16 @@ fun rememberPointerTracker(
     val interactionController = LocalInteractionController.current
 
     val showSimplePopups by prefs.keyboard.popupEnabled.collectAsState()
-    val directDiacriticEnabled by prefs.keyboard.longPressDirectDiacritic.collectAsState()
+    val directDiacriticPref by prefs.keyboard.longPressDirectDiacritic.collectAsState()
+    // Direct diacritics are on by default (Polish-first keyboard), but only
+    // take effect for Polish subtypes: several non-Polish popup mappings
+    // share a default with Polish (e.g. cs/sk/is `o` -> `ó`), so the popup
+    // check in DirectDiacritic alone would not protect them.
+    val context = LocalContext.current
+    val subtypeManager by context.subtypeManager()
+    val activeSubtype by subtypeManager.activeSubtypeFlow.collectFlowAsState()
+    val directDiacriticEnabled = directDiacriticPref &&
+        DirectDiacritic.isPolishSubtype(activeSubtype.primaryLocale)
     // TODO make configurable
     val peekDistanceSqMin = with(density) { 30.dp.toPx().pow(2) }
 
