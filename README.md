@@ -96,13 +96,13 @@ user-configurable there), so this project ships a complete keyboard instead.
 - **Polish dictionary and default layout** (see above).
 - Everything else (glide typing, clipboard, emoji, one-handed mode, resizing, ...) comes from FlorisBoard.
 
-Theme files: `app/src/main/assets/ime/theme/org.florisboard.themes/stylesheets/floris_cyborg*.json`.
+Theme files: `app/src/main/assets/ime/theme/org.florisboard.themes/stylesheets/` (the Cyborg ones are `floris_cyborg_minimal*.json`).
 
 ## Install
 
-1. Build the APK (below) or take it from a release if one is published.
+1. Download `CyborgBoard-<version>.apk` from the [latest release](https://github.com/pi0trdotsys/cyborgboard/releases/latest), or build it (below).
 2. Copy it to your phone, open it and allow installation from this source.
-3. Enable the keyboard in Android settings, then choose a **Cyborg** theme in its settings.
+3. Enable the keyboard in Android settings, then pick a theme (for example **Cyborg Minimal**) in its settings. The release uses the same application id as earlier versions, so it installs as an update.
 
 The debug build uses the application id `dev.patrickgold.florisboard.debug`, so it installs next to a
 regular FlorisBoard. It is signed with a debug key and is not suitable for Google Play.
@@ -115,15 +115,17 @@ Visual Studio Build Tools (`link.exe`). Keep the path short (Windows has a 260-c
 
 ```bash
 echo "sdk.dir=$HOME/android-sdk" > local.properties
-./gradlew assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleBenchmark   # the release-style APK that is published
+# APK: app/build/outputs/apk/benchmark/app-benchmark.apk
+# ./gradlew assembleDebug gives a debug build instead
 ```
 
 ## Status
 
-Builds successfully, **not yet tested on a physical device**, including glide typing and the Polish
-suggestions. Suggestions are plain prefix matching on a frequency list (no learning, no grammar). The sounds
-are synthesised and may need tuning by ear. arm64-v8a only.
+Builds successfully; 0.5.3 was installed and smoke-tested on a Poco phone (settings screen, the keyboard, typing and
+Polish autocorrect, e.g. `dziekuje` becomes `dziękuję`). Glide typing and the sound packs have had less
+hands-on testing, and the sounds are synthesised and may need tuning by ear. Suggestions combine a frequency list
+with next-word hints and your own learned words (see 0.5.0). arm64-v8a only.
 
 ## Credits and licence
 
