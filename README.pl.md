@@ -19,7 +19,18 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 
 ![Paleta i dźwięki](docs/images/palette-and-sounds.png)
 
-## Co nowego w 0.4.0
+## Co nowego w 0.5.0
+
+- **Korekta literówek**, nie tylko brakujących ogonków: pomyłki na sąsiednie klawisze, zamienione i podwojone litery (`ppozdrawiam` na `pozdrawiam`, `dobrzee` na `dobrze`). Poprawia po spacji tylko wtedy, gdy to wyraźnie najlepsze dopasowanie; w przeciwnym razie zostawia słowo, a pasek podpowiedzi pokazuje opcje.
+- **Uczenie się**: często wpisywane słowa są zapamiętywane; cofnięcie autokorekty jednym Backspace uczy oryginalne słowo. Nic nie jest uczone ani poprawiane w polach haseł, e-maili i adresów ani w trybie incognito.
+- **Podpowiedzi następnego słowa** (wbudowana lista zwrotów plus Twoja historia) i premia w rankingu gestów dla słów pasujących do poprzedniego.
+- **Szybkie ustawienia** na górze menu: wybór motywu z podglądem, gesty, podpowiedzi, wielkie litery, rząd cyfr, dźwięki i wibracje.
+- **7 kolejnych motywów** (Tokyo Night, Catppuccin, Monokai, Rose Pine, Windows 95, Commodore 64, Hot dog stand) i 4 warianty z obrazkowym tłem (Matrix, Blueprint, Synthwave, płytka drukowana).
+- **Dźwięki**: odsłuch paczki w ustawieniach; osobne dźwięki końca gestu i zastosowanej autokorekty.
+- **Układ Programmer**: rząd Esc / Tab / Ctrl / Alt / strzałki nad QWERTY, symbole po przytrzymaniu.
+- **CI**: GitHub Actions buduje APK i uruchamia testy jednostkowe.
+
+## Co było nowe w 0.4.0
 
 - **Poprawka pisania gestami po polsku**: litera `ł` nie miała odpowiednika na klawiszu w silniku gestów, więc słowa jak „właśnie" były źle dopasowywane. Naprawione.
 - **Większy słownik polski** (ok. 88 000 słów, część na licencji CC BY-SA, zob. `app/src/main/assets/ime/dict/README-pl.md`).
