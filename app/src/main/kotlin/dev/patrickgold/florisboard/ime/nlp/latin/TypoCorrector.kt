@@ -32,6 +32,10 @@ object TypoCorrector {
     private const val OTHER_SUBSTITUTION = 1.0
     private const val INSERT_DELETE = 1.0
     private const val TRANSPOSITION = 0.6
+    /** A letter typed twice (`kochamm`) is the most common slip, cheaper than a random extra letter. */
+    private const val DOUBLED_LETTER = 0.5
+    /** How much a word's frequency (0..1) counts against edit cost when ranking. */
+    private const val FREQ_WEIGHT = 1.0
 
     private val rows = listOf("qwertyuiop" to 0.0, "asdfghjkl" to 0.25, "zxcvbnm" to 0.75)
     private val pos: Map<Char, Pair<Double, Double>> = buildMap {
@@ -59,7 +63,8 @@ object TypoCorrector {
             var rowMin = cur[0]
             for (j in 1..m) {
                 val sub = if (a[i - 1] == b[j - 1]) 0.0 else if (areAdjacent(a[i - 1], b[j - 1])) ADJACENT_SUBSTITUTION else OTHER_SUBSTITUTION
-                var best = minOf(prev[j - 1] + sub, prev[j] + INSERT_DELETE, cur[j - 1] + INSERT_DELETE)
+                val extraTyped = if (j >= 2 && b[j - 1] == b[j - 2]) DOUBLED_LETTER else INSERT_DELETE
+                var best = minOf(prev[j - 1] + sub, prev[j] + INSERT_DELETE, cur[j - 1] + extraTyped)
                 if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) {
                     best = minOf(best, prev2[j - 2] + TRANSPOSITION)
                 }
@@ -110,21 +115,34 @@ object TypoCorrector {
                 if (Integer.bitCount(e.mask xor sMask) > 3) continue // letter sets too different
                 if (e.stripped[0] != s[0] && e.stripped[1] != s[1]) continue
                 val d = distance(e.stripped, s, limit)
-                if (d <= limit && e.stripped != s) out.add(Candidate(e.word, d) to (d - 0.5 * score(e.word)))
+                if (d <= limit && e.stripped != s) out.add(Candidate(e.word, d) to (d - FREQ_WEIGHT * score(e.word)))
             }
         }
         return out.sortedBy { it.second }.take(max).map { it.first }
+    }
+
+    /**
+     * `czytałyście` vs `czytaliście`: same stem, only the last letters differ by a substitution that is no keyboard slip.
+     * That is a different (valid) Polish ending far more often than a typo, so it is not applied automatically.
+     */
+    private fun looksLikeOtherInflection(typed: String, c: Candidate): Boolean {
+        val s = DiacriticAutocorrect.stripDiacritics(c.word)
+        if (typed.length < 7 || s.length != typed.length || c.cost < 1.0) return false
+        var p = 0
+        while (p < typed.length && s[p] == typed[p]) p++
+        return p >= typed.length - 3
     }
 
     /** Whether the best candidate is safe to apply automatically on space. */
     fun autoCorrection(typed: String, cands: List<Candidate>, score: (String) -> Double): String? {
         if (typed.length < 4 || cands.isEmpty()) return null
         fun key(c: Candidate) = DiacriticAutocorrect.stripDiacritics(c.word)
-        fun rank(c: Candidate) = c.cost - 0.5 * score(c.word)
+        fun rank(c: Candidate) = c.cost - FREQ_WEIGHT * score(c.word)
         // Forms of the same word that only differ in diacritics count as one candidate: take the most frequent.
         val first = cands[0]
         val best = cands.filter { key(it) == key(first) }.maxByOrNull { score(it.word) } ?: first
         if (best.cost > 1.0 + (if (typed.length >= 8) 0.7 else 0.0) || score(best.word) < 0.08) return null
+        if (looksLikeOtherInflection(typed, best)) return null
         val rival = cands.firstOrNull { key(it) != key(best) }
         if (rival != null && rank(rival) - rank(best) < 0.3) return null
         return best.word

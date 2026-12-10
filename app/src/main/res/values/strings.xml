@@ -1139,6 +1139,24 @@
     <string name="enum__sound_pack__scifi" comment="Enum value label">Sci-fi</string>
     <string name="enum__sound_pack__bubble" comment="Enum value label">Bubbles</string>
     <string name="enum__sound_pack__gameboy" comment="Enum value label">8-bit handheld</string>
+    <string name="settings__learned__title">Learned words</string>
+    <string name="settings__learned__home_summary">See, forget, back up and restore what the keyboard learned</string>
+    <string name="settings__learned__hint">The keyboard has learned {count} words from your typing. Forget any you do not want suggested or accepted.</string>
+    <string name="settings__learned__search">Search</string>
+    <string name="settings__learned__group_words">Words</string>
+    <string name="settings__learned__empty">No learned words yet. Words you type a few times, or keep after an undone autocorrection, appear here.</string>
+    <string name="settings__learned__forget">Forget this word</string>
+    <string name="settings__learned__more">Showing the first {shown} words. Use search to find others.</string>
+    <string name="settings__learned__group_backup">Backup</string>
+    <string name="settings__learned__export">Share the list</string>
+    <string name="settings__learned__export_summary">Sends your learned words as text, one per line</string>
+    <string name="settings__learned__import">Add from clipboard</string>
+    <string name="settings__learned__import_summary">Learns every copied word (one per line)</string>
+    <string name="settings__learned__clear">Forget everything</string>
+    <string name="settings__learned__clear_summary">Deletes all learned words and phrases</string>
+    <string name="settings__learned__clear_confirm">All learned words and phrases will be deleted. This cannot be undone.</string>
+    <string name="settings__learned__clear_yes">Delete all</string>
+    <string name="settings__learned__clear_no">Cancel</string>
     <string name="settings__termux__title">Termux commands</string>
     <string name="settings__termux__home_summary">Your own command snippets for the Cmd key</string>
     <string name="settings__termux__hint">One command per line (up to {max}). Spaces at the end of a line are kept, so \"nano \" types the space too. You can also save the text on your clipboard from the keyboard with the + key on the Cmd panel.</string>

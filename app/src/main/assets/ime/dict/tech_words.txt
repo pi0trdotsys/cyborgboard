@@ -1,0 +1,12 @@
+# Commands, tools and technical words: valid in Polish text too, never "corrected" (see AutocorrectEngine).
+git github gitlab gradle kotlin java python rust cargo docker podman kubectl termux pkg apt dpkg sudo chmod chown mkdir rmdir touch grep sed awk
+curl wget ssh scp rsync tar gzip unzip nano vim emacs bash zsh fish tmux htop top ps kill cron systemctl journalctl localhost nginx apache
+npm yarn pnpm node nodejs deno webpack vite eslint prettier json yaml toml xml html css http https tcp udp dns ssl tls ssh sftp ftp smtp imap
+adb fastboot logcat gradlew proguard apk aab sdk ndk jdk jvm android ios linux ubuntu debian fedora arch alpine windows macos wsl powershell
+cmd regex stdout stderr stdin async await lambda enum struct class interface override sealed suspend coroutine compose kotlinx
+repo repos fork clone commit rebase merge stash checkout origin upstream branch tag diff patch pull push status config init
+frontend backend fullstack devops api apis sql nosql sqlite postgres mysql redis mongodb graphql rest grpc oauth jwt uuid hash md5 sha
+debug release build test lint cache login logout token server client proxy firmware kernel driver compiler terminal shell script root admin
+wifi bluetooth wlan lte usb hdmi ram cpu gpu ssd hdd bios uefi iso pdf png jpg jpeg gif svg mp3 mp4 mkv zip rar
+youtube google gmail whatsapp telegram signal discord twitch reddit github stackoverflow chatgpt claude openai anthropic
+email online offline login hashtag selfie smartfon laptop tablet router modem

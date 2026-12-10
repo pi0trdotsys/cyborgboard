@@ -1048,6 +1048,24 @@
     <string name="enum__sound_pack__scifi" comment="Enum value label">Sci-fi</string>
     <string name="enum__sound_pack__bubble" comment="Enum value label">Bąbelki</string>
     <string name="enum__sound_pack__gameboy" comment="Enum value label">Konsola 8-bit</string>
+    <string name="settings__learned__title">Nauczone słowa</string>
+    <string name="settings__learned__home_summary">Podgląd, usuwanie, kopia i przywracanie tego, czego nauczyła się klawiatura</string>
+    <string name="settings__learned__hint">Klawiatura nauczyła się {count} słów z Twojego pisania. Usuń te, których nie chcesz.</string>
+    <string name="settings__learned__search">Szukaj</string>
+    <string name="settings__learned__group_words">Słowa</string>
+    <string name="settings__learned__empty">Brak nauczonych słów. Pojawią się tu słowa wpisane kilka razy lub zostawione po cofnięciu autokorekty.</string>
+    <string name="settings__learned__forget">Zapomnij to słowo</string>
+    <string name="settings__learned__more">Pokazano pierwsze {shown} słów. Reszty szukaj wyszukiwarką.</string>
+    <string name="settings__learned__group_backup">Kopia zapasowa</string>
+    <string name="settings__learned__export">Udostępnij listę</string>
+    <string name="settings__learned__export_summary">Wysyła nauczone słowa jako tekst, jedno w linii</string>
+    <string name="settings__learned__import">Dodaj ze schowka</string>
+    <string name="settings__learned__import_summary">Uczy każde skopiowane słowo (jedno w linii)</string>
+    <string name="settings__learned__clear">Zapomnij wszystko</string>
+    <string name="settings__learned__clear_summary">Usuwa wszystkie nauczone słowa i zwroty</string>
+    <string name="settings__learned__clear_confirm">Wszystkie nauczone słowa i zwroty zostaną usunięte. Nie można tego cofnąć.</string>
+    <string name="settings__learned__clear_yes">Usuń wszystko</string>
+    <string name="settings__learned__clear_no">Anuluj</string>
     <string name="settings__termux__title">Komendy Termux</string>
     <string name="settings__termux__home_summary">Własne komendy pod klawiszem Cmd</string>
     <string name="settings__termux__hint">Jedna komenda w linii (do {max}). Spacje na końcu linii zostają, więc \"nano \" wpisze też spację. Tekst ze schowka możesz też zapisać z klawiatury klawiszem + w panelu Cmd.</string>

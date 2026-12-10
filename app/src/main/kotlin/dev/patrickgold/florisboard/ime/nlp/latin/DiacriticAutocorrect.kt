@@ -78,6 +78,17 @@ object DiacriticAutocorrect {
     /** Margin by which a diacritic form must beat a typed word that is itself valid (e.g. `chce` -> `chcę`). */
     private const val VALID_WORD_MARGIN = 20
 
+    /** Score points taken off a candidate for every diacritic it adds: `która` (one) beats `którą` (two) for `ktora`. */
+    private const val EXTRA_DIACRITIC_PENALTY = 6
+
+    /** Number of letters in which [candidate] differs from [typed] (the diacritics it adds). */
+    private fun changes(typed: String, candidate: String): Int {
+        if (typed.length != candidate.length) return 0
+        var n = 0
+        for (i in typed.indices) if (typed[i] != candidate[i]) n++
+        return n
+    }
+
     /** Valid typed words shorter than this are never corrected (`ze`, `te`, `ja`). */
     private const val MIN_LENGTH_FOR_VALID_WORD_FIX = 4
 
@@ -87,11 +98,13 @@ object DiacriticAutocorrect {
      * @param word the word as typed by the user.
      * @param strippedIndex index from [buildStrippedIndex] for the active dictionary.
      * @param dictionary the active dictionary (word -> frequency score).
+     * @param bonus extra score points for a candidate, e.g. when the previous word makes it more likely.
      */
     fun findDiacriticCorrection(
         word: String,
         strippedIndex: Map<String, List<String>>,
         dictionary: Map<String, Int>,
+        bonus: (String) -> Int = { 0 },
     ): String? {
         if (word.isEmpty() || word.any { !it.isLetter() }) return null
         // ALL-CAPS (acronyms, shouting) is never corrected.
@@ -104,18 +117,19 @@ object DiacriticAutocorrect {
         val typedScore = dictionary[lower]
         val ranked = strippedIndex[stripDiacritics(lower)]
             ?.filter { it != lower }
-            ?.sortedByDescending { dictionary[it] ?: 0 }
+            ?.sortedByDescending { (dictionary[it] ?: 0) + bonus(it) - EXTRA_DIACRITIC_PENALTY * changes(lower, it) }
             ?: return null
         if (ranked.isEmpty()) return null
         val best = ranked[0]
-        val bestScore = dictionary[best] ?: 0
+        fun effective(w: String) = (dictionary[w] ?: 0) + bonus(w) - EXTRA_DIACRITIC_PENALTY * changes(lower, w)
+        val bestScore = effective(best)
         val correction = when {
             // A real word was typed: only fix it when the diacritic form is far more common.
             typedScore != null ->
-                if (lower.length >= MIN_LENGTH_FOR_VALID_WORD_FIX && bestScore - typedScore >= VALID_WORD_MARGIN) best else null
+                if (lower.length >= MIN_LENGTH_FOR_VALID_WORD_FIX && (dictionary[best] ?: 0) + bonus(best) - typedScore >= VALID_WORD_MARGIN) best else null
             ranked.size == 1 -> best
             // Several candidates: only when one clearly dominates (`dziekuje` -> `dziękuję`, but not `zle`).
-            bestScore - (dictionary[ranked[1]] ?: 0) >= AMBIGUITY_MARGIN -> best
+            bestScore - effective(ranked[1]) >= AMBIGUITY_MARGIN -> best
             else -> null
         } ?: return null
         // Sentence-initial capitalisation is preserved.

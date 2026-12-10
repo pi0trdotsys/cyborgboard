@@ -29,6 +29,10 @@ class LearnedWords(private val file: File) {
     private val pairs = HashMap<String, Int>()
     @Volatile private var dirty = false
 
+    /** Bumped when the list is changed from outside typing (forget, import, clear), so the provider reloads. */
+    @Volatile var revision = 0
+        private set
+
     @Synchronized
     fun load() {
         words.clear(); pairs.clear()
@@ -78,6 +82,37 @@ class LearnedWords(private val file: File) {
         dirty = true
     }
 
+    @Synchronized fun pairCount(previous: String, word: String): Int = pairs["$previous $word"] ?: 0
+
+    /** Words the user taught (made known), alphabetical. */
+    @Synchronized fun taughtWords(): List<String> = knownWords().sorted()
+
+    /** Forgets a word: it is no longer known and its phrases are dropped. */
+    @Synchronized
+    fun forget(word: String) {
+        words.remove(word)
+        pairs.keys.removeAll { k -> k.substringAfter(' ') == word || k.substringBefore(' ') == word }
+        dirty = true
+        revision++
+        save()
+    }
+
+    /** One line per word, for backup. */
+    @Synchronized fun exportWords(): String = taughtWords().joinToString("\n")
+
+    /** Makes every word of [text] (one per line) known; returns how many were new. */
+    @Synchronized
+    fun importWords(text: String): Int {
+        var added = 0
+        for (line in text.lineSequence()) {
+            val w = line.trim().lowercase()
+            if (w.length < 2 || w.length > 40 || w.any { !it.isLetter() }) continue
+            if ((words[w] ?: 0) < LEARN_THRESHOLD) { words[w] = LEARN_THRESHOLD; dirty = true; added++ }
+        }
+        if (added > 0) { revision++; save() }
+        return added
+    }
+
     /** Words that followed [previous] before, most frequent first. */
     @Synchronized
     fun nextWords(previous: String, max: Int): List<String> {
@@ -87,9 +122,19 @@ class LearnedWords(private val file: File) {
     }
 
     @Synchronized
-    fun clear() { words.clear(); pairs.clear(); dirty = true; save() }
+    fun clear() { words.clear(); pairs.clear(); dirty = true; revision++; save() }
+
+    /** Words typed fewer than [LEARN_THRESHOLD] times: still being observed, not yet known. */
+    @Synchronized fun observedCount(): Int = words.count { it.value < LEARN_THRESHOLD }
 
     companion object {
+        /** The one instance shared by the keyboard and the settings screen (same process). */
+        @Volatile private var shared: LearnedWords? = null
+
+        fun shared(filesDir: File): LearnedWords = shared ?: synchronized(this) {
+            shared ?: LearnedWords(File(filesDir, "learned_words.json")).also { it.load(); shared = it }
+        }
+
         const val LEARN_THRESHOLD = 3
         private const val MAX_PAIRS = 20000
     }
