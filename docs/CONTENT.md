@@ -29,6 +29,8 @@ Source: `app/src/main/res/raw/` (42 WAV files), packs defined in
 
 ## Screenshots from a device
 
+The README also has a gallery of 15 themes photographed the same way (`docs/images/themes/`).
+
 Taken on a Poco phone with the Matrix theme and the Programmer layout (release 0.5.3). Only the keyboard area is
 shown. The images in `docs/images/device/` are real screenshots; the other pictures in `docs/images/` are mockups.
 
