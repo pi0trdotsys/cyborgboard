@@ -93,6 +93,8 @@ user-configurable there), so this project ships a complete keyboard instead.
 - **Mechanical typing sounds**: four synthesised samples (key, space, enter, backspace) in
   `app/src/main/res/raw/cyb_*.wav`, played through `SoundPool` with a small random pitch variation.
   Enable them in the keyboard's input feedback settings.
+- **Programmer layout and Termux panel**: Esc / Tab / Ctrl / Alt / arrows above QWERTY, and a **Cmd** key with command
+  snippets you can edit (see 0.5.1 and 0.5.2 above).
 - **Polish dictionary and default layout** (see above).
 - Everything else (glide typing, clipboard, emoji, one-handed mode, resizing, ...) comes from FlorisBoard.
 
@@ -104,28 +106,31 @@ Theme files: `app/src/main/assets/ime/theme/org.florisboard.themes/stylesheets/`
 2. Copy it to your phone, open it and allow installation from this source.
 3. Enable the keyboard in Android settings, then pick a theme (for example **Cyborg Minimal**) in its settings. The release uses the same application id as earlier versions, so it installs as an update.
 
-The debug build uses the application id `dev.patrickgold.florisboard.debug`, so it installs next to a
-regular FlorisBoard. It is signed with a debug key and is not suitable for Google Play.
+The release APK is minified and signed with a debug key (it is not suitable for Google Play). It uses the
+application id `dev.patrickgold.florisboard`, so it replaces a regular FlorisBoard install; a plain
+`assembleDebug` build uses `dev.patrickgold.florisboard.debug` and installs next to it.
 
 ## Build
 
-Requirements: JDK 17+, Android SDK, NDK and CMake as required by the project, and Rust with the
+Requirements: JDK 21, Android SDK, NDK and CMake as required by the project, and Rust with the
 `aarch64-linux-android` target. **Linux / WSL is the easiest route**; on Windows the Rust build needs
 Visual Studio Build Tools (`link.exe`). Keep the path short (Windows has a 260-character limit).
 
 ```bash
 echo "sdk.dir=$HOME/android-sdk" > local.properties
-./gradlew assembleBenchmark   # the release-style APK that is published
-# APK: app/build/outputs/apk/benchmark/app-benchmark.apk
-# ./gradlew assembleDebug gives a debug build instead
+./gradlew assembleBenchmark      # the same minified APK that is attached to releases
+# APK: app/build/outputs/apk/benchmark/
+./gradlew :app:testDebugUnitTest # unit tests (also run by CI)
 ```
+
+GitHub Actions (`.github/workflows/android.yml`) runs the unit tests and builds the APK on every push and pull request.
 
 ## Status
 
-Builds successfully; 0.5.3 was installed and smoke-tested on a Poco phone (settings screen, the keyboard, typing and
-Polish autocorrect, e.g. `dziekuje` becomes `dziękuję`). Glide typing and the sound packs have had less
-hands-on testing, and the sounds are synthesised and may need tuning by ear. Suggestions combine a frequency list
-with next-word hints and your own learned words (see 0.5.0). arm64-v8a only.
+Tested by hand on one physical phone (Android 15, arm64): typo correction and undo, glide typing, the Programmer
+layout (Esc, Tab, Ctrl, Alt, arrows) and the Termux command panel. Not checked on a device: the sounds by ear
+(they are synthesised and may need tuning) and every one of the themes. There is no grammar model; correction
+uses the dictionary, keyboard-neighbour typos and what you teach it. arm64-v8a only.
 
 ## Credits and licence
 

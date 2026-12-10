@@ -9,6 +9,8 @@ on:
 
 jobs:
   upload-to-crowdin:
+    # Translations are managed upstream; this fork has no Crowdin project or secrets.
+    if: github.repository == 'florisboard/florisboard'
     runs-on: ubuntu-latest
 
     steps:
