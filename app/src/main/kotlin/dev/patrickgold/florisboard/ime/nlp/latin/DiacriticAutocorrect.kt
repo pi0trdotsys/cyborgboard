@@ -21,16 +21,18 @@ import java.text.Normalizer
 /**
  * Unambiguous Polish diacritic autocorrect (CyborgBoard).
  *
- * Rule: if the word just typed — written without any diacritics — matches
- * exactly ONE word in the Polish dictionary after stripping diacritics
- * (`zrobic` -> `zrobić`, `ktory` -> `który`, `sasiad` -> `sąsiad`), it is
- * replaced when the user presses space. Anything else is left alone:
+ * Rule: a word typed without Polish letters is replaced on space when the dictionary
+ * has a diacritic form of it (`zrobic` -> `zrobić`, `ktory` -> `który`, `dziekuje` -> `dziękuję`).
+ * The correction is chosen by frequency and only when it is clear-cut:
  *
- * - the typed word is already a valid dictionary word (`te`, `na`, `nie`)
- *   -> no correction, the user typed a real word;
- * - the stripped form is ambiguous (`zle` -> `źle` / `złe`,
- *   `zeby` -> `żeby` / `zęby`, `ksiazka` -> `książka` / `książką`)
- *   -> no correction, only a suggestion could disambiguate;
+ * - one candidate, or one that beats the runner-up by [AMBIGUITY_MARGIN] score points;
+ * - truly ambiguous forms stay untouched (`zle` -> `źle` / `złe`, `ksiazka` -> `książka` / `książką`);
+ * - a typed word that is itself valid is kept (`te`, `ze`, `na`), unless it is at least
+ *   [MIN_LENGTH_FOR_VALID_WORD_FIX] letters long and its diacritic form is far more common
+ *   (`chce` -> `chcę`).
+ *
+ * Anything else is left alone:
+ *
  * - the typed word already contains a diacritic (`zróbic`, `ą`) -> no
  *   correction, the user is already typing diacritics deliberately;
  * - the word is capitalised beyond the first letter, all-caps, or
@@ -70,19 +72,26 @@ object DiacriticAutocorrect {
         return words.groupBy { stripDiacritics(it) }
     }
 
+    /** Score margin (frequency, 128..255 log scale) by which the best candidate must beat the runner-up. */
+    private const val AMBIGUITY_MARGIN = 15
+
+    /** Margin by which a diacritic form must beat a typed word that is itself valid (e.g. `chce` -> `chcę`). */
+    private const val VALID_WORD_MARGIN = 20
+
+    /** Valid typed words shorter than this are never corrected (`ze`, `te`, `ja`). */
+    private const val MIN_LENGTH_FOR_VALID_WORD_FIX = 4
+
     /**
-     * Returns the unambiguous diacritic correction for [word], or null if
-     * the word must be left alone (see the class doc).
+     * Returns the diacritic correction for [word], or null if the word must be left alone (see the class doc).
      *
      * @param word the word as typed by the user.
-     * @param strippedIndex index from [buildStrippedIndex] for the active
-     *  dictionary.
-     * @param dictionary the set of valid words of the active dictionary.
+     * @param strippedIndex index from [buildStrippedIndex] for the active dictionary.
+     * @param dictionary the active dictionary (word -> frequency score).
      */
     fun findDiacriticCorrection(
         word: String,
         strippedIndex: Map<String, List<String>>,
-        dictionary: Set<String>,
+        dictionary: Map<String, Int>,
     ): String? {
         if (word.isEmpty() || word.any { !it.isLetter() }) return null
         // ALL-CAPS (acronyms, shouting) is never corrected.
@@ -92,14 +101,23 @@ object DiacriticAutocorrect {
         val lower = word.lowercase()
         // The user already typed a diacritic: leave the word alone.
         if (stripDiacritics(lower) != lower) return null
-        // Already a valid word: leave it alone.
-        if (lower in dictionary) return null
-        val candidates = strippedIndex[stripDiacritics(lower)]
+        val typedScore = dictionary[lower]
+        val ranked = strippedIndex[stripDiacritics(lower)]
             ?.filter { it != lower }
+            ?.sortedByDescending { dictionary[it] ?: 0 }
             ?: return null
-        // Ambiguous stripped form: only a suggestion could disambiguate.
-        if (candidates.size != 1) return null
-        val correction = candidates[0]
+        if (ranked.isEmpty()) return null
+        val best = ranked[0]
+        val bestScore = dictionary[best] ?: 0
+        val correction = when {
+            // A real word was typed: only fix it when the diacritic form is far more common.
+            typedScore != null ->
+                if (lower.length >= MIN_LENGTH_FOR_VALID_WORD_FIX && bestScore - typedScore >= VALID_WORD_MARGIN) best else null
+            ranked.size == 1 -> best
+            // Several candidates: only when one clearly dominates (`dziekuje` -> `dziękuję`, but not `zle`).
+            bestScore - (dictionary[ranked[1]] ?: 0) >= AMBIGUITY_MARGIN -> best
+            else -> null
+        } ?: return null
         // Sentence-initial capitalisation is preserved.
         return if (word[0].isUpperCase()) {
             correction.replaceFirstChar { it.uppercaseChar() }

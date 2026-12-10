@@ -54,3 +54,14 @@ Tylko jednoznaczna autokorekta diakrytyków na spacji
 (`zrobic` → `zrobić`, `ktory` → `który`) — zob.
 `LatinLanguageProvider` i `DiacriticAutocorrect`. Pełny silnik sugestii
 i sprawdzania pisowni to osobny krok (milestone c).
+
+## Rozszerzenie / Extension (0.4.0)
+
+`pl.json` zawiera teraz ok. 88 000 słów: 30 000 słów NKJP (CC BY 4.0, jak wyżej) uzupełnionych słowami
+z listy częstości **FrequencyWords** (Hermit Dave, 2018, `pl_full.txt`, oparta na OpenSubtitles) w wersji
+z progiem co najmniej 100 wystąpień, bez form bez ogonków, które w korpusie są literówkami.
+Ta część jest na licencji **CC BY-SA 4.0**; plik `pl.json` jako zbiór danych podlega więc również tej licencji
+(kod aplikacji pozostaje na Apache-2.0). Generator: `utils/build-polish-dict.py`.
+
+The merged `pl.json` (about 88,000 words) combines the NKJP words with the FrequencyWords list
+(OpenSubtitles-based, CC BY-SA 4.0). The data file is therefore also available under CC BY-SA 4.0; the app code stays Apache-2.0.

@@ -19,7 +19,15 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 
 ![Paleta i dźwięki](docs/images/palette-and-sounds.png)
 
-## Co nowego w 0.3.0
+## Co nowego w 0.4.0
+
+- **Poprawka pisania gestami po polsku**: litera `ł` nie miała odpowiednika na klawiszu w silniku gestów, więc słowa jak „właśnie" były źle dopasowywane. Naprawione.
+- **Większy słownik polski** (ok. 88 000 słów, część na licencji CC BY-SA, zob. `app/src/main/assets/ime/dict/README-pl.md`).
+- **Mądrzejsza autokorekta**: wybiera wyraźnie dominującą formę z ogonkami (`dziekuje` na `dziękuję`, `bede` na `będę`, `chce` na `chcę`), a słowa niejednoznaczne (`zle`) i krótkie prawdziwe (`ze`, `te`) zostawia.
+- **10 paczek dźwięków** syntezowanych od zera (przełączniki niebieskie/brązowe/czerwone, Topre, maszyna do pisania, retro terminal, sci-fi, bąbelki, 8-bit, Cyborg). Wybór w ustawieniach opinii przy pisaniu.
+- **13 nowych motywów**: Matrix, bursztynowy terminal, Synthwave, Cyberpunk neon, Blueprint, zielona konsola, Dracula, Nord, Gruvbox, Solarized, keycapy 8008 i Olivia, jasny Paper.
+
+## Co było nowe w 0.3.0
 
 - **Polska autokorekta**: spacja poprawia słowo wpisane bez polskich znaków, gdy pasuje dokładnie jedno słowo ze słownika (`zrobic` zamienia się w `zrobić`). Słowa niejednoznaczne (`zle`, `zeby`), poprawne słowa, wielkie litery, adresy i tryb incognito są pomijane.
 - **Polskie znaki po przytrzymaniu**: na polskiej klawiaturze przytrzymanie litery od razu wpisuje ą ć ę ł ń ó ś ź ż, bez dymku. Można to wyłączyć w ustawieniach klawiatury.

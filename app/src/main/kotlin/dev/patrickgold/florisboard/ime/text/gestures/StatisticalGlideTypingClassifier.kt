@@ -36,6 +36,22 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sqrt
 
+/**
+ * Base letter of [c] for key lookup. NFD handles accents (ą -> a, ć -> c, ó -> o) but not letters like
+ * `ł`, which have no decomposition and would otherwise be skipped in the gesture path.
+ */
+internal fun glideBaseChar(c: Char): Char {
+    return when (c) {
+        'ł' -> 'l'
+        'Ł' -> 'L'
+        'ø' -> 'o'
+        'Ø' -> 'O'
+        'đ' -> 'd'
+        'Đ' -> 'D'
+        else -> Normalizer.normalize(c.toString(), Normalizer.Form.NFD)[0]
+    }
+}
+
 private fun TextKey.baseCode(): Int {
     return (data as? KeyData)?.code ?: KeyCode.UNSPECIFIED
 }
@@ -375,8 +391,8 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
             ): Pair<Int, Int>? {
                 val firstLetter = word[0]
                 val lastLetter = word[word.length - 1]
-                val firstBaseChar = Normalizer.normalize(firstLetter.toString(), Normalizer.Form.NFD)[0]
-                val lastBaseChar = Normalizer.normalize(lastLetter.toString(), Normalizer.Form.NFD)[0]
+                val firstBaseChar = glideBaseChar(firstLetter)
+                val lastBaseChar = glideBaseChar(lastLetter)
                 return when {
                     keysByCharacter.indexOfKey(firstBaseChar.code) < 0 || keysByCharacter.indexOfKey(lastBaseChar.code) < 0 -> {
                         null
@@ -455,7 +471,7 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
                     var key = keysByCharacter[lc.code]
                     if (key == null) {
                         // Try finding the base character instead, e.g., the "e" key instead of "é"
-                        val baseCharacter: Char = Normalizer.normalize(lc.toString(), Normalizer.Form.NFD)[0]
+                        val baseCharacter: Char = glideBaseChar(lc)
                         key = keysByCharacter[baseCharacter.code]
                         if (key == null) {
                             continue

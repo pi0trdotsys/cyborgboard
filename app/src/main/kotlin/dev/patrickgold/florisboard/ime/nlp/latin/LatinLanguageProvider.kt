@@ -121,7 +121,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         return wordData.withLock { data ->
             // Unambiguous Polish diacritic autocorrect: only offered as the auto-commit (first) candidate
             val fix = if (loadedLanguage == "pl" && !isPrivateSession) {
-                DiacriticAutocorrect.findDiacriticCorrection(typed, strippedIndex, data.keys)
+                DiacriticAutocorrect.findDiacriticCorrection(typed, strippedIndex, data)
             } else null
             val fixCandidate = fix?.let {
                 WordSuggestionCandidate(

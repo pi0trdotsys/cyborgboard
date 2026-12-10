@@ -1037,4 +1037,15 @@
         <item quantity="many">{v} propozycji</item>
         <item quantity="other">{v} propozycji</item>
     </plurals>
+    <string name="pref__input_feedback__sound_pack__label" comment="Preference title">Paczka dźwięków klawiszy</string>
+    <string name="enum__sound_pack__cyborg" comment="Enum value label">Cyborg (cyfrowy, domyślny)</string>
+    <string name="enum__sound_pack__blue" comment="Enum value label">Mechaniczny niebieski (klikający)</string>
+    <string name="enum__sound_pack__brown" comment="Enum value label">Mechaniczny brązowy (wyczuwalny)</string>
+    <string name="enum__sound_pack__red" comment="Enum value label">Mechaniczny czerwony (gładki)</string>
+    <string name="enum__sound_pack__topre" comment="Enum value label">Topre (głęboki stuk)</string>
+    <string name="enum__sound_pack__typewriter" comment="Enum value label">Maszyna do pisania</string>
+    <string name="enum__sound_pack__terminal" comment="Enum value label">Retro terminal</string>
+    <string name="enum__sound_pack__scifi" comment="Enum value label">Sci-fi</string>
+    <string name="enum__sound_pack__bubble" comment="Enum value label">Bąbelki</string>
+    <string name="enum__sound_pack__gameboy" comment="Enum value label">Konsola 8-bit</string>
 </resources>

@@ -18,6 +18,7 @@ package dev.patrickgold.florisboard.app
 
 import androidx.compose.runtime.Composable
 import dev.patrickgold.florisboard.R
+import dev.patrickgold.florisboard.ime.input.SoundPack
 import dev.patrickgold.florisboard.app.settings.theme.DisplayKbdAfterDialogs
 import dev.patrickgold.florisboard.app.settings.theme.SnyggLevel
 import dev.patrickgold.florisboard.ime.core.DisplayLanguageNamesIn
@@ -52,6 +53,50 @@ import kotlin.reflect.KClass
 private const val DEFAULT = ""
 
 private val ENUM_DISPLAY_ENTRIES = mapOf<Pair<KClass<*>, String>, @Composable () -> List<ListPreferenceEntry<*>>>(
+    SoundPack::class to DEFAULT to {
+        listPrefEntries {
+            entry(
+                key = SoundPack.CYBORG,
+                label = stringRes(R.string.enum__sound_pack__cyborg),
+            )
+            entry(
+                key = SoundPack.BLUE,
+                label = stringRes(R.string.enum__sound_pack__blue),
+            )
+            entry(
+                key = SoundPack.BROWN,
+                label = stringRes(R.string.enum__sound_pack__brown),
+            )
+            entry(
+                key = SoundPack.RED,
+                label = stringRes(R.string.enum__sound_pack__red),
+            )
+            entry(
+                key = SoundPack.TOPRE,
+                label = stringRes(R.string.enum__sound_pack__topre),
+            )
+            entry(
+                key = SoundPack.TYPEWRITER,
+                label = stringRes(R.string.enum__sound_pack__typewriter),
+            )
+            entry(
+                key = SoundPack.TERMINAL,
+                label = stringRes(R.string.enum__sound_pack__terminal),
+            )
+            entry(
+                key = SoundPack.SCIFI,
+                label = stringRes(R.string.enum__sound_pack__scifi),
+            )
+            entry(
+                key = SoundPack.BUBBLE,
+                label = stringRes(R.string.enum__sound_pack__bubble),
+            )
+            entry(
+                key = SoundPack.GAMEBOY,
+                label = stringRes(R.string.enum__sound_pack__gameboy),
+            )
+        }
+    },
     AppTheme::class to DEFAULT to {
         listPrefEntries {
             entry(
