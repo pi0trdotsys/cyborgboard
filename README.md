@@ -22,7 +22,7 @@ user-configurable there), so this project ships a complete keyboard instead.
 
 ![Palette and sounds](docs/images/palette-and-sounds.png)
 
-## What is new since 0.5.2 (rebrand)
+## What is new in 0.5.3 (rebrand)
 
 - **New identity**: the robot is gone. The launcher icon is now an orange keycap with a terminal prompt (`>_`) on a
   graphite background, with a monochrome layer for Android 13 themed icons.

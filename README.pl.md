@@ -22,7 +22,7 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 
 ![Paleta i dźwięki](docs/images/palette-and-sounds.png)
 
-## Co nowego od 0.5.2 (zmiana marki)
+## Co nowego w 0.5.3 (zmiana marki)
 
 - **Nowa identyfikacja**: robot zniknął. Ikona launchera to teraz pomarańczowy klawisz ze znakiem zachęty (`>_`)
   na grafitowym tle, z warstwą monochromatyczną dla ikon tematycznych Androida 13.
