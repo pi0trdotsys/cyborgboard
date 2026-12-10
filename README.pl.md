@@ -19,6 +19,13 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 
 ![Paleta i dźwięki](docs/images/palette-and-sounds.png)
 
+## Co nowego w 0.5.2
+
+- **Panel komend Termux**: układ Programmer ma klawisz **Cmd**, który otwiera panel gotowych komend
+  (`ls -la`, `pkg install`, `git status`, ...). Dotknij, aby wpisać.
+- **Własne komendy**: edytuj listę w nowym ekranie **Komendy Termux** (jedna komenda w linii, do 20, wklejanie ze
+  schowka, przywracanie domyślnych) albo naciśnij **+** w panelu, aby zapisać tekst ze schowka jako komendę.
+
 ## Co nowego w 0.5.1
 
 - **Układ Programmer działa**: Ctrl i Alt to modyfikatory jednorazowe (klawisz świeci do następnego klawisza; działają

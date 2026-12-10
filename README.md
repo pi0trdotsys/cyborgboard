@@ -19,6 +19,13 @@ user-configurable there), so this project ships a complete keyboard instead.
 
 ![Palette and sounds](docs/images/palette-and-sounds.png)
 
+## What is new in 0.5.2
+
+- **Termux command panel**: the Programmer layout has a **Cmd** key that opens a panel of command snippets
+  (`ls -la`, `pkg install`, `git status`, ...). Tap one to type it.
+- **Your own commands**: edit the list in the new **Termux commands** screen (one command per line, up to 20, paste
+  from the clipboard, restore defaults), or press **+** on the panel to save the text on your clipboard as a command.
+
 ## What is new in 0.5.1
 
 - **Programmer layout works**: Ctrl and Alt are one-shot modifiers (the key lights up until the next key; works with
