@@ -472,6 +472,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "keyboard__number_row",
             default = false,
         )
+        val termuxCommands = string(
+            key = "keyboard__termux_commands",
+            default = dev.patrickgold.florisboard.ime.keyboard.TermuxCommands.DEFAULTS,
+        )
         val hintedNumberRowEnabled = boolean(
             key = "keyboard__hinted_number_row_enabled",
             default = true,

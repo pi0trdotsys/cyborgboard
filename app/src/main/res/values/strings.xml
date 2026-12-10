@@ -1139,6 +1139,14 @@
     <string name="enum__sound_pack__scifi" comment="Enum value label">Sci-fi</string>
     <string name="enum__sound_pack__bubble" comment="Enum value label">Bubbles</string>
     <string name="enum__sound_pack__gameboy" comment="Enum value label">8-bit handheld</string>
+    <string name="settings__termux__title">Termux commands</string>
+    <string name="settings__termux__home_summary">Your own command snippets for the Cmd key</string>
+    <string name="settings__termux__hint">One command per line (up to {max}). Spaces at the end of a line are kept, so \"nano \" types the space too. You can also save the text on your clipboard from the keyboard with the + key on the Cmd panel.</string>
+    <string name="settings__termux__group">List</string>
+    <string name="settings__termux__paste">Add from clipboard</string>
+    <string name="settings__termux__paste_summary">Adds every line of the copied text to the list</string>
+    <string name="settings__termux__reset">Restore default commands</string>
+    <string name="settings__termux__reset_summary">Replaces the list with the built-in commands</string>
     <string name="settings__quick__title">Quick settings</string>
     <string name="settings__quick__home_summary">Theme, typing and sounds in one place</string>
     <string name="settings__quick__group_look">Look</string>

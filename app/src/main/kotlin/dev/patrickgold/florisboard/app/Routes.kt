@@ -133,6 +133,10 @@ object Routes {
         object Quick
 
         @Serializable
+        @Deeplink("settings/termux")
+        object Termux
+
+        @Serializable
         @Deeplink("settings/theme")
         object Theme
 
@@ -294,6 +298,7 @@ object Routes {
             }
 
             composableWithDeepLink(Settings.Quick::class) { dev.patrickgold.florisboard.app.settings.QuickSettingsScreen() }
+            composableWithDeepLink(Settings.Termux::class) { dev.patrickgold.florisboard.app.settings.TermuxCommandsScreen() }
             composableWithDeepLink(Settings.Theme::class) { ThemeScreen() }
             composableWithDeepLink(Settings.ThemeManager::class) { navBackStack ->
                 val payload = navBackStack.toRoute<Settings.ThemeManager>()

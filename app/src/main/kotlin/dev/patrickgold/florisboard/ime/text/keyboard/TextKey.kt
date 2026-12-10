@@ -146,6 +146,8 @@ class TextKey(override val data: AbstractKeyData) : Key(data) {
                 }
                 else -> when (computed.code) {
                     KeyCode.SPACE, KeyCode.CJK_SPACE -> 1.0f
+                    // Text snippet keys (e.g. the Termux command panel) share the whole row.
+                    0 -> if (computed.type == KeyType.CHARACTER && computed.label.length > 1) 1.0f else 0.0f
                     else -> 0.0f
                 }
             }

@@ -19,6 +19,12 @@ package org.florisboard.lib.snygg.ui
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -55,8 +61,27 @@ fun SnyggText(
     selector: SnyggSelector? = null,
     modifier: Modifier = Modifier,
     text: String,
+    shrinkToFit: Boolean = false,
 ) {
     ProvideSnyggStyle(elementName, attributes, selector) { style ->
+        if (shrinkToFit) {
+            // Single line that gets smaller until it fits the available width.
+            var scale by remember(text) { mutableFloatStateOf(1f) }
+            val base: TextUnit = style.fontSize().let { if (it.isSpecified && it < 15.sp) it else 15.sp }
+            Text(
+                modifier = modifier,
+                text = text,
+                color = style.foreground(),
+                fontSize = base * scale,
+                fontStyle = style.fontStyle(),
+                fontWeight = style.fontWeight(),
+                fontFamily = style.fontFamily(LocalSnyggPreloadedCustomFontFamilies.current),
+                maxLines = 1,
+                softWrap = false,
+                onTextLayout = { if (it.didOverflowWidth && scale > 0.3f) scale *= 0.85f },
+            )
+            return@ProvideSnyggStyle
+        }
         Text(
             modifier = modifier
                 .snyggMargin(style)

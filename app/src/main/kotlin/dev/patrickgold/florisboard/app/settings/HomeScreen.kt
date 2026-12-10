@@ -113,6 +113,12 @@ fun HomeScreen() = FlorisScreen {
             onClick = { navController.navigate(Routes.Settings.Quick) },
         )
         Preference(
+            icon = Icons.Default.Star,
+            title = stringRes(R.string.settings__termux__title),
+            summary = stringRes(R.string.settings__termux__home_summary),
+            onClick = { navController.navigate(Routes.Settings.Termux) },
+        )
+        Preference(
             icon = Icons.Default.Language,
             title = stringRes(R.string.settings__localization__title),
             onClick = { navController.navigate(Routes.Settings.Localization) },
