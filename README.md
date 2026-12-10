@@ -22,6 +22,9 @@ user-configurable there), so this project ships a complete keyboard instead.
 
 ![Palette and sounds](docs/images/palette-and-sounds.png)
 
+Real device screenshots (Esc, Ctrl, the Termux Cmd panel, symbols) and a count of all **33 themes** and **10 sound packs**
+are in [docs/CONTENT.md](docs/CONTENT.md).
+
 ## What is new in 0.5.3 (rebrand)
 
 - **New identity**: the robot is gone. The launcher icon is now an orange keycap with a terminal prompt (`>_`) on a

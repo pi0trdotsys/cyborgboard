@@ -22,6 +22,9 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 
 ![Paleta i dźwięki](docs/images/palette-and-sounds.png)
 
+Prawdziwe zrzuty ekranu z telefonu (Esc, Ctrl, panel Cmd dla Termuxa, symbole) oraz spis wszystkich **33 motywów**
+i **10 paczek dźwięków** są w [docs/CONTENT.md](docs/CONTENT.md) (po angielsku).
+
 ## Co nowego w 0.5.3 (zmiana marki)
 
 - **Nowa identyfikacja**: robot zniknął. Ikona launchera to teraz pomarańczowy klawisz ze znakiem zachęty (`>_`)
