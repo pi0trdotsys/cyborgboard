@@ -41,6 +41,9 @@ interface LearningProvider {
 
     /** Words that are likely to follow [previous] (built-in phrases and the user's own history). */
     suspend fun nextWordSet(previous: String): Set<String>
+
+    /** The user undid an autocorrection of [word]: from now on it is a word they mean. */
+    suspend fun markIntended(subtype: Subtype, word: String, previousWord: String?)
 }
 
 class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProvider, LearningProvider {
@@ -133,6 +136,19 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
             }
             val prev = previousWord?.lowercase()
             if (prev != null && prev.length >= 1 && prev.all { it.isLetter() }) learned.learnPair(prev, w)
+        }
+        scheduleSave()
+    }
+
+    override suspend fun markIntended(subtype: Subtype, word: String, previousWord: String?) {
+        if (loadedLanguage != "pl") return
+        val w = word.lowercase()
+        if (w.length < 2 || w.any { !it.isLetter() }) return
+        wordData.withLock { data ->
+            learned.forceKnown(w)
+            addToIndexes(data, w, LEARNED_SCORE)
+            val prev = previousWord?.lowercase()
+            if (prev != null && prev.all { it.isLetter() }) learned.learnPair(prev, w)
         }
         scheduleSave()
     }

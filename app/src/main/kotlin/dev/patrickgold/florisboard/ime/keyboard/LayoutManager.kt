@@ -23,6 +23,7 @@ import dev.patrickgold.florisboard.extensionManager
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.popup.PopupMapping
 import dev.patrickgold.florisboard.ime.popup.PopupMappingComponent
+import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import dev.patrickgold.florisboard.ime.text.key.KeyType
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKey
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
@@ -267,15 +268,19 @@ class LayoutManager(context: Context) {
         if (keyboardMode == KeyboardMode.CHARACTERS && computedArrangement.isNotEmpty()) {
             val symbolsComputedArrangement = computeKeyboardAsync(KeyboardMode.SYMBOLS, subtype).await().arrangement
             // number row hint always happens on first row
-            if (prefs.keyboard.hintedNumberRowEnabled.get() && symbolsComputedArrangement.isNotEmpty()) {
-                val row = computedArrangement[0]
+            // a leading developer row (starts with Esc) gets no hints; hints go to the rows below it
+            val devRows = if (computedArrangement[0].firstOrNull()?.data?.compute(DefaultComputingEvaluator)?.code == KeyCode.ESCAPE) 1 else 0
+            if (prefs.keyboard.hintedNumberRowEnabled.get() && symbolsComputedArrangement.isNotEmpty()
+                && computedArrangement.size > devRows
+            ) {
+                val row = computedArrangement[devRows]
                 val symbolRow = symbolsComputedArrangement[0]
                 addRowHints(row, symbolRow, KeyType.NUMERIC)
             }
             // all other symbols are added bottom-aligned
             val rOffset = computedArrangement.size - symbolsComputedArrangement.size
             for ((r, row) in computedArrangement.withIndex()) {
-                if (r < rOffset) {
+                if (r < rOffset || r < devRows) {
                     continue
                 }
                 val symbolRow = symbolsComputedArrangement.getOrNull(r - rOffset)

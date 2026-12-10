@@ -19,6 +19,13 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 
 ![Paleta i dźwięki](docs/images/palette-and-sounds.png)
 
+## Co nowego w 0.5.1
+
+- **Układ Programmer działa**: Ctrl i Alt to modyfikatory jednorazowe (klawisz świeci do następnego klawisza; działają
+  z literami, cyframi i strzałkami, np. Ctrl+A), Esc i Tab wysyłają prawdziwe zdarzenia klawiszy, a podpowiedzi cyfr
+  nie nachodzą już na rząd dev.
+- **Cofanie autokorekty działa**: Backspace tuż po autokorekcie przywraca wpisane słowo i uczy je jako zamierzone.
+
 ## Co nowego w 0.5.0
 
 - **Korekta literówek**, nie tylko brakujących ogonków: pomyłki na sąsiednie klawisze, zamienione i podwojone litery (`ppozdrawiam` na `pozdrawiam`, `dobrzee` na `dobrze`). Poprawia po spacji tylko wtedy, gdy to wyraźnie najlepsze dopasowanie; w przeciwnym razie zostawia słowo, a pasek podpowiedzi pokazuje opcje.

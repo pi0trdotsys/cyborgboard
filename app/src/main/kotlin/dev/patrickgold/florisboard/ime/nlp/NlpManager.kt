@@ -277,6 +277,14 @@ class NlpManager(context: Context) {
         }
     }
 
+    /** The user undid an autocorrection: teach [word] as intended. */
+    fun markWordIntended(subtype: Subtype, word: String, previousWord: String?) {
+        scope.launch {
+            (getSuggestionProvider(subtype) as? dev.patrickgold.florisboard.ime.nlp.latin.LearningProvider)
+                ?.markIntended(subtype, word, previousWord)
+        }
+    }
+
     fun nextWordSet(subtype: Subtype, previous: String): Set<String> = runBlocking {
         (getSuggestionProvider(subtype) as? dev.patrickgold.florisboard.ime.nlp.latin.LearningProvider)
             ?.nextWordSet(previous) ?: emptySet()
