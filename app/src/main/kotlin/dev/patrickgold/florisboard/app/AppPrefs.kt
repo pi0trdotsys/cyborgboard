@@ -555,6 +555,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "keyboard__merge_hint_popups_enabled",
             default = false,
         )
+        val longPressDirectDiacritic = boolean(
+            key = "keyboard__long_press_direct_diacritic",
+            default = true,
+        )
         val longPressDelay = int(
             key = "keyboard__long_press_delay",
             default = 300,
@@ -748,12 +752,12 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         )
         val dayThemeId = custom(
             key = "theme__day_theme_id",
-            default = extCoreTheme("floris_cyborg"),
+            default = extCoreTheme("floris_retro"),
             serializer = ExtensionComponentName.Serializer,
         )
         val nightThemeId = custom(
             key = "theme__night_theme_id",
-            default = extCoreTheme("floris_cyborg"),
+            default = extCoreTheme("floris_retro"),
             serializer = ExtensionComponentName.Serializer,
         )
         val accentColor = custom(

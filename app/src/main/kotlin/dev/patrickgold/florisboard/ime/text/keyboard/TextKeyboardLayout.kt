@@ -77,6 +77,7 @@ import dev.patrickgold.florisboard.ime.text.key.KeyType
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
 import dev.patrickgold.florisboard.keyboardManager
+import dev.patrickgold.florisboard.subtypeManager
 import dev.patrickgold.florisboard.lib.FlorisRect
 import dev.patrickgold.florisboard.lib.Pointer
 import dev.patrickgold.florisboard.lib.PointerMap
@@ -390,6 +391,7 @@ private class TextKeyboardLayoutController(
     private val prefs by FlorisPreferenceStore
     private val editorInstance by context.editorInstance()
     private val keyboardManager by context.keyboardManager()
+    private val subtypeManager by context.subtypeManager()
 
     private val inputEventDispatcher get() = keyboardManager.inputEventDispatcher
     private val inputFeedbackController get() = FlorisImeService.inputFeedbackController()
@@ -582,6 +584,20 @@ private class TextKeyboardLayoutController(
                             true
                         }
                         else -> {
+                            val direct = if (prefs.keyboard.longPressDirectDiacritic.get() &&
+                                DirectDiacritic.isPolishSubtype(subtypeManager.activeSubtype.primaryLocale)
+                            ) {
+                                DirectDiacritic.resolve(
+                                    key.computedData,
+                                    key.computedPopups.getPopupKeys(keyHintConfiguration),
+                                )
+                            } else null
+                            if (direct != null) {
+                                inputEventDispatcher.sendDownUp(direct)
+                                inputFeedbackController?.keyLongPress(key.computedData)
+                                popupUiController.hide()
+                                return@onLongPress true
+                            }
                             if (popupUiController.isSuitableForPopups(key) && key.computedPopups.getPopupKeys(
                                     keyHintConfiguration
                                 ).isNotEmpty()

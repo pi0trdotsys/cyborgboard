@@ -176,6 +176,11 @@ fun KeyboardScreen() = FlorisScreen {
                 title = stringRes(R.string.pref__keyboard__merge_hint_popups_enabled__label),
                 summary = stringRes(R.string.pref__keyboard__merge_hint_popups_enabled__summary),
             )
+            SwitchPreference(
+                prefs.keyboard.longPressDirectDiacritic,
+                title = stringRes(R.string.pref__keyboard__long_press_direct_diacritic__label),
+                summary = stringRes(R.string.pref__keyboard__long_press_direct_diacritic__summary),
+            )
             DialogSliderPreference(
                 prefs.keyboard.longPressDelay,
                 title = stringRes(R.string.pref__keyboard__long_press_delay__label),

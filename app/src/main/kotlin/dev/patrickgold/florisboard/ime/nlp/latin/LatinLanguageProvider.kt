@@ -47,6 +47,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
     private val wordDataSerializer = MapSerializer(String.serializer(), Int.serializer())
 
     private var loadedLanguage: String? = null
+    private var strippedIndex: Map<String, List<String>> = emptyMap()
 
     override val providerId = ProviderId
 
@@ -80,6 +81,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
                 wordData.clear()
                 wordData.putAll(jsonData)
                 loadedLanguage = lang
+                strippedIndex = if (lang == "pl") DiacriticAutocorrect.buildStrippedIndex(wordData.keys) else emptyMap()
             }
         }
     }
@@ -117,10 +119,22 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         val capitalize = typed.first().isUpperCase()
         val allCaps = typed.length > 1 && typed.all { !it.isLetter() || it.isUpperCase() }
         return wordData.withLock { data ->
-            data.entries.asSequence()
-                .filter { it.key.startsWith(prefix) && it.key != prefix }
+            // Unambiguous Polish diacritic autocorrect: only offered as the auto-commit (first) candidate
+            val fix = if (loadedLanguage == "pl" && !isPrivateSession) {
+                DiacriticAutocorrect.findDiacriticCorrection(typed, strippedIndex, data.keys)
+            } else null
+            val fixCandidate = fix?.let {
+                WordSuggestionCandidate(
+                    text = it,
+                    confidence = 1.0,
+                    isEligibleForAutoCommit = true,
+                    sourceProvider = this@LatinLanguageProvider,
+                )
+            }
+            val rest = data.entries.asSequence()
+                .filter { it.key.startsWith(prefix) && it.key != prefix && !it.key.equals(fix, true) }
                 .sortedByDescending { it.value }
-                .take(maxCandidateCount)
+                .take(if (fixCandidate != null) maxCandidateCount - 1 else maxCandidateCount)
                 .map { (word, score) ->
                     val text = when {
                         allCaps -> word.uppercase()
@@ -135,6 +149,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
                     )
                 }
                 .toList()
+            if (fixCandidate != null) listOf(fixCandidate) + rest else rest
         }
     }
 

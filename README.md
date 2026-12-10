@@ -19,14 +19,20 @@ user-configurable there), so this project ships a complete keyboard instead.
 
 ![Palette and sounds](docs/images/palette-and-sounds.png)
 
-## What is new in 0.2.0
+## What is new in 0.3.0
+
+- **Polish autocorrect**: pressing space fixes a word typed without Polish letters when exactly one dictionary word matches (`zrobic` becomes `zrobić`). Ambiguous words (`zle`, `zeby`), real words, capitals, URLs and incognito are left alone.
+- **Polish letters on long press**: on the Polish keyboard, holding a letter types ą ć ę ł ń ó ś ź ż immediately, with no popup. It can be switched off in the keyboard settings.
+- **Retro (round keys)** theme, now the default: flat warm-charcoal background, fully round keys, amber accents.
+- A cleaner Polish dictionary (30,000 words from NKJP, CC BY 4.0) replaces the OpenSubtitles list.
+
+## What was new in 0.2.0
 
 - **Rebased on FlorisBoard 0.5.0-rc02.** The previous releases (0.1.x) were built on the 0.6 development branch,
   which has **no glide typing at all**. The earlier README claimed otherwise, and that was wrong. This base has the
   working glide-typing engine.
 - **Polish by default**: Polish (`pl-PL`) QWERTY layout with ą ć ę ł ń ó ś ź ż in the long-press popups, and a
-  bundled Polish dictionary (about 49,600 words, from the [FrequencyWords](https://github.com/hermitdave/FrequencyWords)
-  list, CC-BY-SA-4.0). It drives word suggestions and glide-typing word matching. English still works.
+  bundled Polish dictionary (30,000 words, NKJP, CC BY 4.0). It drives word suggestions and glide-typing word matching. English still works.
 - **Minimalist themes**: *Cyborg Minimal* and *Cyborg Minimal (borderless)* use the same grey/orange palette and
   orange glide trail on a flat dark background, with no robot image.
 - The version code is higher than 0.1.3, so it installs as an update.
@@ -78,5 +84,4 @@ are synthesised and may need tuning by ear. arm64-v8a only.
 
 Based on [FlorisBoard](https://github.com/florisboard/florisboard) by Patrick Goldinger and
 contributors, licensed under Apache-2.0 (see [LICENSE](LICENSE)). The original README is kept in
-[docs/UPSTREAM-README.md](docs/UPSTREAM-README.md). Polish word list: FrequencyWords by Hermit Dave
-(derived from OpenSubtitles), CC-BY-SA-4.0. This project is not affiliated with FlorisBoard or Google.
+[docs/UPSTREAM-README.md](docs/UPSTREAM-README.md). Polish word list: NKJP One-Million Subcorpus 1.2 (NKJP Consortium), CC BY 4.0, see `app/src/main/assets/ime/dict/README-pl.md`. This project is not affiliated with FlorisBoard or Google.

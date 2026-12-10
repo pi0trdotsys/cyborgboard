@@ -19,14 +19,20 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 
 ![Paleta i dźwięki](docs/images/palette-and-sounds.png)
 
-## Co nowego w 0.2.0
+## Co nowego w 0.3.0
+
+- **Polska autokorekta**: spacja poprawia słowo wpisane bez polskich znaków, gdy pasuje dokładnie jedno słowo ze słownika (`zrobic` zamienia się w `zrobić`). Słowa niejednoznaczne (`zle`, `zeby`), poprawne słowa, wielkie litery, adresy i tryb incognito są pomijane.
+- **Polskie znaki po przytrzymaniu**: na polskiej klawiaturze przytrzymanie litery od razu wpisuje ą ć ę ł ń ó ś ź ż, bez dymku. Można to wyłączyć w ustawieniach klawiatury.
+- Motyw **Retro (okrągłe klawisze)**, teraz domyślny: płaskie ciepłe grafitowe tło, całkiem okrągłe klawisze, bursztynowe akcenty.
+- Czystszy słownik polski (30 000 słów z NKJP, CC BY 4.0) zastępuje listę z OpenSubtitles.
+
+## Co było nowe w 0.2.0
 
 - **Nowa baza: FlorisBoard 0.5.0-rc02.** Wcześniejsze wydania (0.1.x) powstały na gałęzi rozwojowej 0.6, w której
   **w ogóle nie ma pisania gestami**. Wcześniejszy README twierdził inaczej i było to nieprawdą. Ta baza ma działający
   silnik pisania gestami.
 - **Domyślnie polski**: układ QWERTY `pl-PL` z ą ć ę ł ń ó ś ź ż w dymkach długiego naciśnięcia oraz wbudowany
-  słownik polski (ok. 49 600 słów, z listy [FrequencyWords](https://github.com/hermitdave/FrequencyWords),
-  CC-BY-SA-4.0). Napędza podpowiedzi słów i dopasowanie słów przy pisaniu gestami. Angielski nadal działa.
+  słownik polski (30 000 słów, NKJP, CC BY 4.0). Napędza podpowiedzi słów i dopasowanie słów przy pisaniu gestami. Angielski nadal działa.
 - **Minimalistyczne motywy**: *Cyborg Minimal* i *Cyborg Minimal (borderless)* mają tę samą szaro-pomarańczową paletę
   i pomarańczową ścieżkę gestów na płaskim, ciemnym tle, bez obrazu robota.
 - Kod wersji jest wyższy niż w 0.1.3, więc instaluje się jako aktualizacja.
@@ -78,5 +84,5 @@ i gramatyki). Dźwięki są syntetyzowane i mogą wymagać strojenia na słuch. 
 
 Na bazie [FlorisBoard](https://github.com/florisboard/florisboard) (Patrick Goldinger i współautorzy),
 licencja Apache-2.0 (zob. [LICENSE](LICENSE)). Oryginalny README: [docs/UPSTREAM-README.md](docs/UPSTREAM-README.md).
-Lista słów polskich: FrequencyWords (Hermit Dave, na bazie OpenSubtitles), CC-BY-SA-4.0.
+Lista słów polskich: Podkorpus Milionowy NKJP 1.2 (Konsorcjum NKJP), CC BY 4.0, zob. `app/src/main/assets/ime/dict/README-pl.md`.
 Projekt nie jest powiązany z FlorisBoard ani z Google.

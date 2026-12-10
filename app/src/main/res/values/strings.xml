@@ -445,6 +445,8 @@
     <string name="pref__keyboard__popup_enabled__summary" comment="Preference summary">Show popup when you press a key</string>
     <string name="pref__keyboard__merge_hint_popups_enabled__label" comment="Preference title">Accents include symbol popups</string>
     <string name="pref__keyboard__merge_hint_popups_enabled__summary" comment="Preference summary">Adds symbol popups to the default layout\'s accents</string>
+    <string name="pref__keyboard__long_press_direct_diacritic__label" comment="Preference title">Polish letters on long press</string>
+    <string name="pref__keyboard__long_press_direct_diacritic__summary" comment="Preference summary">On the Polish keyboard, holding a letter types its Polish character (ą ć ę ł ń ó ś ź ż) right away, without the popup</string>
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Long key press delay</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Space bar switches to characters</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">Automatically switches back to characters when in symbols or numeric</string>

@@ -411,6 +411,8 @@
     <string name="pref__keyboard__popup_enabled__summary" comment="Preference summary">Pokaż Pop-Up po naciśnięciu klawiszów</string>
     <string name="pref__keyboard__merge_hint_popups_enabled__label" comment="Preference title">Akcenty obejmują popup z symbolami</string>
     <string name="pref__keyboard__merge_hint_popups_enabled__summary" comment="Preference summary">Dodaje symbol popupu do akcentów domyślnego układu</string>
+    <string name="pref__keyboard__long_press_direct_diacritic__label" comment="Preference title">Polskie znaki po przytrzymaniu</string>
+    <string name="pref__keyboard__long_press_direct_diacritic__summary" comment="Preference summary">Na polskiej klawiaturze przytrzymanie litery od razu wpisuje jej polski znak (ą ć ę ł ń ó ś ź ż), bez dymku</string>
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Opóznienie długiego przytrzymania</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Spacja przełącza na znaki</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">Automatycznie przełącza się z powrotem na znaki w symbolach lub cyfrach</string>
