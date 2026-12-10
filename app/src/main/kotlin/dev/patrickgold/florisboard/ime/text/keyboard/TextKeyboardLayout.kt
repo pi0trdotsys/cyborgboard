@@ -65,6 +65,7 @@ import dev.patrickgold.florisboard.ime.input.InputEventDispatcher
 import dev.patrickgold.florisboard.ime.keyboard.ComputingEvaluator
 import dev.patrickgold.florisboard.ime.keyboard.FlorisImeSizing
 import dev.patrickgold.florisboard.ime.keyboard.KeyboardMode
+import dev.patrickgold.florisboard.ime.keyboard.StickyModifiers
 import dev.patrickgold.florisboard.ime.keyboard.SpaceBarMode
 import dev.patrickgold.florisboard.ime.popup.ExceptionsForKeyCodes
 import dev.patrickgold.florisboard.ime.popup.PopupUiController
@@ -323,6 +324,8 @@ private fun TextKeyButton(
     val selector = when {
         !key.isEnabled -> SnyggSelector.DISABLED
         key.isPressed -> SnyggSelector.PRESSED
+        key.computedData.code == KeyCode.CTRL && StickyModifiers.ctrl -> SnyggSelector.PRESSED
+        key.computedData.code == KeyCode.ALT && StickyModifiers.alt -> SnyggSelector.PRESSED
         else -> SnyggSelector.NONE
     }
     val size = remember(key, desiredKey) {

@@ -331,28 +331,28 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                     activeState.isManualSelectionModeStart = true
                     activeState.isManualSelectionModeEnd = false
                 }
-                sendDownUpKeyEvent(KeyEvent.KEYCODE_DPAD_LEFT, meta(shift = isShiftPressed), count)
+                sendDownUpKeyEvent(KeyEvent.KEYCODE_DPAD_LEFT, meta(ctrl = stickyCtrl, shift = isShiftPressed), count)
             }
             KeyCode.ARROW_RIGHT -> {
                 if (!selection.isSelectionMode && activeState.isManualSelectionMode) {
                     activeState.isManualSelectionModeStart = false
                     activeState.isManualSelectionModeEnd = true
                 }
-                sendDownUpKeyEvent(KeyEvent.KEYCODE_DPAD_RIGHT, meta(shift = isShiftPressed), count)
+                sendDownUpKeyEvent(KeyEvent.KEYCODE_DPAD_RIGHT, meta(ctrl = stickyCtrl, shift = isShiftPressed), count)
             }
             KeyCode.ARROW_UP -> {
                 if (!selection.isSelectionMode && activeState.isManualSelectionMode) {
                     activeState.isManualSelectionModeStart = true
                     activeState.isManualSelectionModeEnd = false
                 }
-                sendDownUpKeyEvent(KeyEvent.KEYCODE_DPAD_UP, meta(shift = isShiftPressed), count)
+                sendDownUpKeyEvent(KeyEvent.KEYCODE_DPAD_UP, meta(ctrl = stickyCtrl, shift = isShiftPressed), count)
             }
             KeyCode.ARROW_DOWN -> {
                 if (!selection.isSelectionMode && activeState.isManualSelectionMode) {
                     activeState.isManualSelectionModeStart = false
                     activeState.isManualSelectionModeEnd = true
                 }
-                sendDownUpKeyEvent(KeyEvent.KEYCODE_DPAD_DOWN, meta(shift = isShiftPressed), count)
+                sendDownUpKeyEvent(KeyEvent.KEYCODE_DPAD_DOWN, meta(ctrl = stickyCtrl, shift = isShiftPressed), count)
             }
             KeyCode.MOVE_START_OF_PAGE -> {
                 if (!selection.isSelectionMode && activeState.isManualSelectionMode) {
@@ -427,8 +427,24 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             it.isManualSelectionModeStart = false
             it.isManualSelectionModeEnd = false
         }
+        if (unit == OperationUnit.CHARACTERS && revertAutoFix()) return
         revertPreviouslyAcceptedCandidate()
         editorInstance.deleteBackwards(unit)
+    }
+
+    /**
+     * Backspace right after an autocorrection (and its space) puts back the word the user actually typed and
+     * teaches it as intended. Returns true if the autocorrection was undone.
+     */
+    private fun revertAutoFix(): Boolean {
+        val fix = lastAutoFix ?: return false
+        lastAutoFix = null
+        val tail = fix.corrected + " "
+        if (!editorInstance.activeContent.textBeforeSelection.endsWith(tail)) return false
+        repeat(tail.length) { editorInstance.deleteBackwards(OperationUnit.CHARACTERS) }
+        editorInstance.commitText(fix.typed)
+        nlpManager.markWordIntended(subtypeManager.activeSubtype, fix.typed, fix.previous)
+        return true
     }
 
     /**
@@ -572,7 +588,16 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 nlpManager.learnTypedWord(subtypeManager.activeSubtype, typed, previous, false)
             }
         }
+        val typedBefore = editorInstance.activeContent.composingText
+        val previousBefore = editorInstance.activeContent.textBeforeSelection
+            .dropLast(typedBefore.length).trimEnd().takeLastWhile { it.isLetter() }.ifEmpty { null }
         candidate?.let { commitCandidate(it) }
+        if (candidate != null && typedBefore.isNotEmpty() && !activeState.isIncognitoMode) {
+            val corrected = candidate.text.toString()
+            if (corrected != typedBefore) {
+                lastAutoFix = AutoFix(typedBefore, corrected, previousBefore)
+            }
+        }
         if (prefs.keyboard.spaceBarSwitchesToCharacters.get()) {
             when (activeState.keyboardMode) {
                 KeyboardMode.NUMERIC_ADVANCED,
@@ -694,6 +719,42 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         activeState.isCharHalfWidth = true
     }
 
+    /** One-shot Ctrl/Alt modifiers of the developer row: they apply to the next key only. */
+    private var stickyCtrl: Boolean
+        get() = StickyModifiers.ctrl
+        set(value) { StickyModifiers.ctrl = value }
+    private var stickyAlt: Boolean
+        get() = StickyModifiers.alt
+        set(value) { StickyModifiers.alt = value }
+
+    /** The last autocorrection made on Space: what was typed and what it was replaced with. */
+    private class AutoFix(val typed: String, val corrected: String, val previous: String?)
+    private var lastAutoFix: AutoFix? = null
+
+    private fun sendDevKey(keyEventCode: Int) {
+        editorInstance.sendDownUpKeyEvent(keyEventCode, editorInstance.meta(ctrl = stickyCtrl, alt = stickyAlt))
+        stickyCtrl = false
+        stickyAlt = false
+    }
+
+    /** Sends [text] (a single letter or digit) as a real key event with the pending Ctrl/Alt state. */
+    private fun sendChord(text: String): Boolean {
+        val ch = text.singleOrNull()?.lowercaseChar() ?: return false
+        val keyCode = when (ch) {
+            in 'a'..'z' -> KeyEvent.KEYCODE_A + (ch - 'a')
+            in '0'..'9' -> KeyEvent.KEYCODE_0 + (ch - '0')
+            else -> return false
+        }
+        val shift = activeState.inputShiftState != InputShiftState.UNSHIFTED
+        editorInstance.sendDownUpKeyEvent(keyCode, editorInstance.meta(ctrl = stickyCtrl, alt = stickyAlt, shift = shift))
+        stickyCtrl = false
+        stickyAlt = false
+        if (activeState.inputShiftState != InputShiftState.CAPS_LOCK) {
+            activeState.inputShiftState = InputShiftState.UNSHIFTED
+        }
+        return true
+    }
+
     override fun onInputKeyDown(data: KeyData) {
         when (data.code) {
             KeyCode.ARROW_DOWN,
@@ -711,6 +772,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     }
 
     override fun onInputKeyUp(data: KeyData) = activeState.batchEdit {
+        if (data.code != KeyCode.DELETE) lastAutoFix = null
         when (data.code) {
             KeyCode.ARROW_DOWN,
             KeyCode.ARROW_LEFT,
@@ -722,7 +784,13 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             KeyCode.MOVE_END_OF_LINE -> {
                 editorInstance.massSelection.end()
                 handleArrow(data.code)
+                stickyCtrl = false
+                stickyAlt = false
             }
+            KeyCode.CTRL -> stickyCtrl = !stickyCtrl
+            KeyCode.ALT -> stickyAlt = !stickyAlt
+            KeyCode.ESCAPE -> sendDevKey(KeyEvent.KEYCODE_ESCAPE)
+            KeyCode.TAB -> sendDevKey(KeyEvent.KEYCODE_TAB)
             KeyCode.CAPS_LOCK -> handleCapsLock()
             KeyCode.CHAR_WIDTH_SWITCHER -> handleCharWidthSwitch()
             KeyCode.CHAR_WIDTH_FULL -> handleCharWidthFull()
@@ -824,6 +892,9 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                     else -> when (data.type) {
                         KeyType.CHARACTER, KeyType.NUMERIC ->{
                             val text = data.asString(isForDisplay = false)
+                            if ((stickyCtrl || stickyAlt) && sendChord(text)) {
+                                return@batchEdit
+                            }
                             if (!UCharacter.isUAlphabetic(UCharacter.codePointAt(text, 0))) {
                                 nlpManager.getAutoCommitCandidate()?.let { commitCandidate(it) }
                             }

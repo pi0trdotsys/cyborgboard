@@ -19,6 +19,14 @@ user-configurable there), so this project ships a complete keyboard instead.
 
 ![Palette and sounds](docs/images/palette-and-sounds.png)
 
+## What is new in 0.5.1
+
+- **Programmer layout works**: Ctrl and Alt are one-shot modifiers (the key lights up until the next key; works with
+  letters, digits and arrows, e.g. Ctrl+A), Esc and Tab send real key events, and the number hints no longer
+  overlap the developer row.
+- **Undoing an autocorrection now works**: Backspace right after an autocorrection restores the word you typed and
+  teaches it as intended.
+
 ## What is new in 0.5.0
 
 - **Typo correction**, not only missing diacritics: keyboard-neighbour slips, swapped and doubled letters (`ppozdrawiam` becomes `pozdrawiam`, `dobrzee` becomes `dobrze`). It applies a fix on space only when it is clearly the best match; otherwise the word stays and the suggestion bar offers options.
