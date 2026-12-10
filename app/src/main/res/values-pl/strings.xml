@@ -1048,4 +1048,24 @@
     <string name="enum__sound_pack__scifi" comment="Enum value label">Sci-fi</string>
     <string name="enum__sound_pack__bubble" comment="Enum value label">Bąbelki</string>
     <string name="enum__sound_pack__gameboy" comment="Enum value label">Konsola 8-bit</string>
+    <string name="settings__quick__title">Szybkie ustawienia</string>
+    <string name="settings__quick__home_summary">Motyw, pisanie i dźwięki w jednym miejscu</string>
+    <string name="settings__quick__group_look">Wygląd</string>
+    <string name="settings__quick__theme_hint">Dotknij motywu, aby go użyć. Więcej opcji w Motyw.</string>
+    <string name="settings__quick__group_typing">Pisanie</string>
+    <string name="settings__quick__glide">Pisanie przez przesuwanie</string>
+    <string name="settings__quick__glide_summary">Przesuwaj palcem po literach zamiast stukać</string>
+    <string name="settings__quick__suggestions">Podpowiedzi i autokorekta</string>
+    <string name="settings__quick__suggestions_summary">Pokazuje słowa nad klawiaturą i poprawia literówki po spacji</string>
+    <string name="settings__quick__capitalize">Automatyczne wielkie litery</string>
+    <string name="settings__quick__capitalize_summary">Po kropce i na początku zdania</string>
+    <string name="settings__quick__number_row">Rząd cyfr</string>
+    <string name="settings__quick__number_row_summary">Cyfry 1-0 nad literami</string>
+    <string name="settings__quick__group_sound">Dźwięk i wibracje</string>
+    <string name="settings__quick__sound">Dźwięki klawiszy</string>
+    <string name="settings__quick__sound_summary">Odtwarzaj kliknięcie po naciśnięciu klawisza</string>
+    <string name="settings__quick__vibration">Wibracje</string>
+    <string name="settings__quick__vibration_summary">Krótka wibracja po naciśnięciu klawisza</string>
+    <string name="settings__quick__sound_preview">Posłuchaj paczki dźwięków</string>
+    <string name="settings__quick__sound_preview_summary">Odtwarza krótką próbkę pisania</string>
 </resources>

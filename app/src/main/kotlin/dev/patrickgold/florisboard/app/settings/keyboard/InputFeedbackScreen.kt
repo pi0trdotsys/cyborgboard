@@ -27,6 +27,7 @@ import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.jetpref.datastore.ui.DialogSliderPreference
 import dev.patrickgold.jetpref.datastore.ui.ExperimentalJetPrefDatastoreUi
 import dev.patrickgold.jetpref.datastore.ui.ListPreference
+import dev.patrickgold.jetpref.datastore.ui.Preference
 import dev.patrickgold.jetpref.datastore.ui.PreferenceGroup
 import dev.patrickgold.jetpref.datastore.ui.SwitchPreference
 import org.florisboard.lib.android.systemVibratorOrNull
@@ -57,6 +58,16 @@ fun InputFeedbackScreen() = FlorisScreen {
                 title = stringRes(R.string.pref__input_feedback__sound_pack__label),
                 entries = enumDisplayEntriesOf(SoundPack::class),
                 enabledIf = { prefs.inputFeedback.audioEnabled isEqualTo true },
+            )
+            Preference(
+                title = stringRes(R.string.settings__quick__sound_preview),
+                summary = stringRes(R.string.settings__quick__sound_preview_summary),
+                onClick = {
+                    dev.patrickgold.florisboard.ime.input.SoundPreview.play(
+                        context, prefs.inputFeedback.soundPack.get(),
+                        (prefs.inputFeedback.audioVolume.get() / 100f).coerceIn(0.1f, 1f),
+                    )
+                },
             )
             DialogSliderPreference(
                 prefs.inputFeedback.audioVolume,

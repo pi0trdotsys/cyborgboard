@@ -63,6 +63,7 @@ import dev.patrickgold.florisboard.lib.titlecase
 import dev.patrickgold.florisboard.lib.uppercase
 import dev.patrickgold.florisboard.lib.util.InputMethodUtils
 import dev.patrickgold.florisboard.nlpManager
+import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.subtypeManager
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.CoroutineScope
@@ -539,7 +540,13 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      */
     fun handleHardwareKeyboardSpace() {
         val candidate = nlpManager.getAutoCommitCandidate()
-        candidate?.let { commitCandidate(it) }
+        candidate?.let {
+            val typed = editorInstance.activeContent.composingText
+            commitCandidate(it)
+            if (typed.isNotEmpty() && !typed.equals(it.text.toString(), ignoreCase = false)) {
+                FlorisImeService.inputFeedbackController()?.autocorrectApplied()
+            }
+        }
         // Skip handling changing to characters keyboard and double space periods
         // TODO: this is whether we commit space after selecting candidate. Should be determined by SuggestionProvider
         if (!subtypeManager.activeSubtype.primaryLocale.supportsAutoSpace &&
@@ -553,7 +560,18 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      * enabled by the user.
      */
     private fun handleSpace(data: KeyData) {
-        val candidate = nlpManager.getAutoCommitCandidate()
+        val plainText = activeState.keyVariation == KeyVariation.NORMAL
+        // Never autocorrect or learn in password, e-mail and URL fields.
+        val candidate = nlpManager.getAutoCommitCandidate()?.takeIf { plainText }
+        if (candidate == null && plainText && !activeState.isIncognitoMode) {
+            val content = editorInstance.activeContent
+            val typed = content.composingText
+            if (typed.isNotEmpty()) {
+                val before = content.textBeforeSelection.dropLast(typed.length).trimEnd()
+                val previous = before.takeLastWhile { it.isLetter() }.ifEmpty { null }
+                nlpManager.learnTypedWord(subtypeManager.activeSubtype, typed, previous, false)
+            }
+        }
         candidate?.let { commitCandidate(it) }
         if (prefs.keyboard.spaceBarSwitchesToCharacters.get()) {
             when (activeState.keyboardMode) {

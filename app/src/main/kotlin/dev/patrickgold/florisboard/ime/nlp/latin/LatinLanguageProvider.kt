@@ -27,6 +27,7 @@ import dev.patrickgold.florisboard.ime.nlp.SuggestionProvider
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.lib.devtools.flogDebug
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -34,11 +35,20 @@ import kotlinx.serialization.json.Json
 import org.florisboard.lib.android.readText
 import org.florisboard.lib.kotlin.guardedByLock
 
-class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProvider {
+/** Providers that learn from what the user types. */
+interface LearningProvider {
+    suspend fun learnWord(subtype: Subtype, word: String, previousWord: String?, isPrivateSession: Boolean)
+
+    /** Words that are likely to follow [previous] (built-in phrases and the user's own history). */
+    suspend fun nextWordSet(previous: String): Set<String>
+}
+
+class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProvider, LearningProvider {
     companion object {
         // Default user ID used for all subtypes, unless otherwise specified.
         // See `ime/core/Subtype.kt` Line 210 and 211 for the default usage
         const val ProviderId = "org.florisboard.nlp.providers.latin"
+        private const val LEARNED_SCORE = 200
     }
 
     private val appContext by context.appContext()
@@ -47,7 +57,13 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
     private val wordDataSerializer = MapSerializer(String.serializer(), Int.serializer())
 
     private var loadedLanguage: String? = null
-    private var strippedIndex: Map<String, List<String>> = emptyMap()
+    private var strippedIndex: MutableMap<String, List<String>> = HashMap()
+    private var typoIndex: TypoCorrector.Index? = null
+    private var seedPairs: Map<String, List<String>> = emptyMap()
+    private val learned by lazy { LearnedWords(java.io.File(appContext.filesDir, "learned_words.json")) }
+    private var lastAutoFix: Pair<String, String>? = null // corrected -> typed
+    private val saveScope = kotlinx.coroutines.CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob())
+    private var saveJob: kotlinx.coroutines.Job? = null
 
     override val providerId = ProviderId
 
@@ -81,8 +97,58 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
                 wordData.clear()
                 wordData.putAll(jsonData)
                 loadedLanguage = lang
-                strippedIndex = if (lang == "pl") DiacriticAutocorrect.buildStrippedIndex(wordData.keys) else emptyMap()
+                if (lang == "pl") {
+                    learned.load()
+                    for (w in learned.knownWords()) wordData[w] = maxOf(wordData[w] ?: 0, LEARNED_SCORE)
+                    seedPairs = loadSeedPairs()
+                    strippedIndex = HashMap(DiacriticAutocorrect.buildStrippedIndex(wordData.keys))
+                    typoIndex = TypoCorrector.Index(wordData.keys)
+                } else {
+                    strippedIndex = HashMap()
+                    typoIndex = null
+                    seedPairs = emptyMap()
+                }
             }
+        }
+    }
+
+    private fun loadSeedPairs(): Map<String, List<String>> = runCatching {
+        val out = HashMap<String, MutableList<String>>()
+        appContext.assets.readText("ime/dict/pl_bigrams.txt").lineSequence().forEach { line ->
+            val parts = line.trim().lowercase().split(' ')
+            if (parts.size == 2) out.getOrPut(parts[0]) { mutableListOf() }.add(parts[1])
+        }
+        out as Map<String, List<String>>
+    }.getOrDefault(emptyMap())
+
+    override suspend fun learnWord(subtype: Subtype, word: String, previousWord: String?, isPrivateSession: Boolean) {
+        if (isPrivateSession || loadedLanguage != "pl") return
+        val w = word.lowercase()
+        if (w.length < 3 || w.any { !it.isLetter() }) return
+        wordData.withLock { data ->
+            if (data.containsKey(w) && !learned.isKnown(w)) {
+                // already part of the built-in dictionary
+            } else if (learned.learnWord(w)) {
+                addToIndexes(data, w, LEARNED_SCORE)
+            }
+            val prev = previousWord?.lowercase()
+            if (prev != null && prev.length >= 1 && prev.all { it.isLetter() }) learned.learnPair(prev, w)
+        }
+        scheduleSave()
+    }
+
+    private fun addToIndexes(data: MutableMap<String, Int>, w: String, score: Int) {
+        data[w] = maxOf(data[w] ?: 0, score)
+        val key = DiacriticAutocorrect.stripDiacritics(w)
+        if (w !in (strippedIndex[key] ?: emptyList())) strippedIndex[key] = (strippedIndex[key] ?: emptyList()) + w
+        typoIndex?.add(w)
+    }
+
+    private fun scheduleSave() {
+        saveJob?.cancel()
+        saveJob = saveScope.launch {
+            kotlinx.coroutines.delay(3000)
+            learned.save()
         }
     }
 
@@ -114,42 +180,67 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         isPrivateSession: Boolean,
     ): List<SuggestionCandidate> {
         val typed = content.composingText
-        if (typed.isBlank()) return emptyList()
+        if (typed.isBlank()) return nextWordSuggestions(content, maxCandidateCount, isPrivateSession)
         val prefix = typed.lowercase()
         val capitalize = typed.first().isUpperCase()
         val allCaps = typed.length > 1 && typed.all { !it.isLetter() || it.isUpperCase() }
+        fun styled(word: String) = when {
+            allCaps -> word.uppercase()
+            capitalize -> word.replaceFirstChar { it.uppercase() }
+            else -> word
+        }
+        fun candidate(word: String, confidence: Double, auto: Boolean) = WordSuggestionCandidate(
+            text = styled(word),
+            confidence = confidence,
+            isEligibleForAutoCommit = auto,
+            sourceProvider = this@LatinLanguageProvider,
+        )
         return wordData.withLock { data ->
-            // Unambiguous Polish diacritic autocorrect: only offered as the auto-commit (first) candidate
-            val fix = if (loadedLanguage == "pl" && !isPrivateSession) {
+            val isPolish = loadedLanguage == "pl" && !isPrivateSession
+            fun score(w: String) = ((data[w] ?: 128) - 128) / 127.0
+            // 1) missing diacritics, 2) typo in a word that is not in the dictionary
+            var fix: String? = if (isPolish) {
                 DiacriticAutocorrect.findDiacriticCorrection(typed, strippedIndex, data)
             } else null
-            val fixCandidate = fix?.let {
-                WordSuggestionCandidate(
-                    text = it,
-                    confidence = 1.0,
-                    isEligibleForAutoCommit = true,
-                    sourceProvider = this@LatinLanguageProvider,
-                )
+            val typoCandidates = ArrayList<TypoCorrector.Candidate>()
+            val index = typoIndex
+            if (isPolish && fix == null && index != null && prefix !in data && !typed[0].isUpperCase()) {
+                typoCandidates += TypoCorrector.candidates(prefix, index, ::score)
+                fix = TypoCorrector.autoCorrection(prefix, typoCandidates, ::score)
             }
-            val rest = data.entries.asSequence()
-                .filter { it.key.startsWith(prefix) && it.key != prefix && !it.key.equals(fix, true) }
-                .sortedByDescending { it.value }
-                .take(if (fixCandidate != null) maxCandidateCount - 1 else maxCandidateCount)
-                .map { (word, score) ->
-                    val text = when {
-                        allCaps -> word.uppercase()
-                        capitalize -> word.replaceFirstChar { it.uppercase() }
-                        else -> word
-                    }
-                    WordSuggestionCandidate(
-                        text = text,
-                        confidence = score / 255.0,
-                        isEligibleForAutoCommit = false,
-                        sourceProvider = this@LatinLanguageProvider,
-                    )
-                }
-                .toList()
-            if (fixCandidate != null) listOf(fixCandidate) + rest else rest
+            val result = ArrayList<SuggestionCandidate>()
+            if (fix != null) {
+                lastAutoFix = fix.lowercase() to prefix
+                result += candidate(fix, 1.0, true)
+            }
+            typoCandidates.filter { !it.word.equals(fix, true) }.take(3).forEach { result += candidate(it.word, 0.7, false) }
+            val room = maxCandidateCount - result.size
+            if (room > 0) {
+                data.entries.asSequence()
+                    .filter { it.key.startsWith(prefix) && it.key != prefix && !it.key.equals(fix, true) }
+                    .sortedByDescending { it.value }
+                    .take(room)
+                    .forEach { (word, sc) -> result += candidate(word, sc / 255.0, false) }
+            }
+            result
+        }
+    }
+
+    override suspend fun nextWordSet(previous: String): Set<String> {
+        if (loadedLanguage != "pl") return emptySet()
+        val p = previous.lowercase()
+        return (learned.nextWords(p, 50) + (seedPairs[p] ?: emptyList())).toSet()
+    }
+
+    private suspend fun nextWordSuggestions(content: EditorContent, max: Int, isPrivate: Boolean): List<SuggestionCandidate> {
+        if (loadedLanguage != "pl" || isPrivate) return emptyList()
+        val before = content.textBeforeSelection
+        if (before.isEmpty() || !before.last().isWhitespace()) return emptyList()
+        val prev = before.trimEnd().takeLastWhile { it.isLetter() }.lowercase()
+        if (prev.isEmpty()) return emptyList()
+        val words = (learned.nextWords(prev, max) + (seedPairs[prev] ?: emptyList())).distinct().take(max)
+        return words.map {
+            WordSuggestionCandidate(text = it, confidence = 0.5, isEligibleForAutoCommit = false, sourceProvider = this)
         }
     }
 
@@ -160,6 +251,15 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
 
     override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
         flogDebug { candidate.toString() }
+        // The user undid an autocorrection: treat the original word as intended from now on.
+        val fix = lastAutoFix
+        if (fix != null && candidate.text.toString().lowercase() == fix.first) {
+            wordData.withLock { data ->
+                learned.forceKnown(fix.second)
+                addToIndexes(data, fix.second, LEARNED_SCORE)
+            }
+            scheduleSave()
+        }
     }
 
     override suspend fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean {

@@ -269,6 +269,19 @@ class NlpManager(context: Context) {
         }
     }
 
+    /** Lets a learning provider remember a word the user just finished typing, with the word before it. */
+    fun learnTypedWord(subtype: Subtype, word: String, previousWord: String?, isPrivate: Boolean) {
+        scope.launch {
+            (getSuggestionProvider(subtype) as? dev.patrickgold.florisboard.ime.nlp.latin.LearningProvider)
+                ?.learnWord(subtype, word, previousWord, isPrivate)
+        }
+    }
+
+    fun nextWordSet(subtype: Subtype, previous: String): Set<String> = runBlocking {
+        (getSuggestionProvider(subtype) as? dev.patrickgold.florisboard.ime.nlp.latin.LearningProvider)
+            ?.nextWordSet(previous) ?: emptySet()
+    }
+
     fun getListOfWords(subtype: Subtype): List<String> {
         return runBlocking { getSuggestionProvider(subtype).getListOfWords(subtype) }
     }

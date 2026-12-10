@@ -29,6 +29,38 @@
       "isNight": true
     },
     {
+      "id": "floris_blueprint_img",
+      "label": "Blueprint + background",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_synthwave_img",
+      "label": "Synthwave + background",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_amber_img",
+      "label": "Amber terminal + background",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_matrix_img",
+      "label": "Matrix (green phosphor) + background",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
       "id": "floris_amber",
       "label": "Amber terminal",
       "authors": [
@@ -123,6 +155,62 @@
         "cyborgboard"
       ],
       "isNight": false
+    },
+    {
+      "id": "floris_tokyo",
+      "label": "Tokyo Night",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_catppuccin",
+      "label": "Catppuccin Mocha",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_monokai",
+      "label": "Monokai",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_rosepine",
+      "label": "Rose Pine",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_win95",
+      "label": "Windows 95",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": false
+    },
+    {
+      "id": "floris_c64",
+      "label": "Commodore 64",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_hotdog",
+      "label": "Hot dog stand",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
     },
     {
       "id": "floris_cyborg",
