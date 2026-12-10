@@ -19,7 +19,15 @@ user-configurable there), so this project ships a complete keyboard instead.
 
 ![Palette and sounds](docs/images/palette-and-sounds.png)
 
-## What is new in 0.3.0
+## What is new in 0.4.0
+
+- **Glide typing fix for Polish**: `ł` had no key mapping in the gesture engine, so words such as "właśnie" were mismatched. Fixed.
+- **Bigger Polish dictionary** (about 88,000 words, CC BY-SA 4.0 part, see `app/src/main/assets/ime/dict/README-pl.md`).
+- **Smarter autocorrect**: picks the clearly dominant diacritic form (`dziekuje` to `dziękuję`, `bede` to `będę`, `chce` to `chcę`) and still leaves ambiguous words (`zle`) and short real words (`ze`, `te`) alone.
+- **10 sound packs** synthesised from scratch (blue/brown/red switches, Topre, typewriter, retro terminal, sci-fi, bubbles, 8-bit, Cyborg). Choose one in the input feedback settings.
+- **13 new themes**: Matrix, Amber terminal, Synthwave, Cyberpunk neon, Blueprint, Handheld green, Dracula, Nord, Gruvbox, Solarized, Keycaps 8008, Keycaps Olivia, Paper (light).
+
+## What was new in 0.3.0
 
 - **Polish autocorrect**: pressing space fixes a word typed without Polish letters when exactly one dictionary word matches (`zrobic` becomes `zrobić`). Ambiguous words (`zle`, `zeby`), real words, capitals, URLs and incognito are left alone.
 - **Polish letters on long press**: on the Polish keyboard, holding a letter types ą ć ę ł ń ó ś ź ż immediately, with no popup. It can be switched off in the keyboard settings.

@@ -21,6 +21,110 @@
       "isNight": true
     },
     {
+      "id": "floris_matrix",
+      "label": "Matrix (green phosphor)",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_amber",
+      "label": "Amber terminal",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_synthwave",
+      "label": "Synthwave",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_neon",
+      "label": "Cyberpunk neon",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_blueprint",
+      "label": "Blueprint",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_gameboy",
+      "label": "Handheld green",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_dracula",
+      "label": "Dracula",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_nord",
+      "label": "Nord",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_gruvbox",
+      "label": "Gruvbox",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_solarized",
+      "label": "Solarized dark",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_8008",
+      "label": "Keycaps 8008",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_olivia",
+      "label": "Keycaps Olivia",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": true
+    },
+    {
+      "id": "floris_paper",
+      "label": "Paper (light)",
+      "authors": [
+        "cyborgboard"
+      ],
+      "isNight": false
+    },
+    {
       "id": "floris_cyborg",
       "label": "Cyborg (robot)",
       "authors": [

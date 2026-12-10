@@ -55,6 +55,7 @@ class InputFeedbackController private constructor(private val ims: InputMethodSe
 
     private val loadedSoundIds = java.util.Collections.synchronizedSet(mutableSetOf<Int>())
     private val soundIds = mutableMapOf<Int, Int>()
+    private var currentPack: SoundPack? = null
     private val soundPool: SoundPool = SoundPool.Builder()
         .setMaxStreams(6)
         .setAudioAttributes(
@@ -66,10 +67,22 @@ class InputFeedbackController private constructor(private val ims: InputMethodSe
         .build()
         .also { pool ->
             pool.setOnLoadCompleteListener { _, id, status -> if (status == 0) loadedSoundIds.add(id) }
-            for (res in intArrayOf(R.raw.cyb_key, R.raw.cyb_space, R.raw.cyb_enter, R.raw.cyb_back)) {
-                soundIds[res] = pool.load(ims.applicationContext, res, 1)
-            }
         }
+
+    /** Loads the four samples of [pack] (and unloads the previous pack). Only the selected pack is kept in memory. */
+    @Synchronized
+    private fun ensurePack(pack: SoundPack) {
+        if (currentPack == pack) return
+        for (id in soundIds.values) {
+            soundPool.unload(id)
+            loadedSoundIds.remove(id)
+        }
+        soundIds.clear()
+        for (res in pack.all) {
+            soundIds[res] = soundPool.load(ims.applicationContext, res, 1)
+        }
+        currentPack = pack
+    }
     private val vibrator = ims.systemVibratorOrNull()
     private val contentResolver = ims.contentResolver
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
@@ -128,11 +141,13 @@ class InputFeedbackController private constructor(private val ims: InputMethodSe
             }
             if (volume in 0.01..1.00) {
                 flogDebug { "Perform audio with volume=$volume and effect=$effect" }
+                val pack = prefs.inputFeedback.soundPack.get()
+                ensurePack(pack)
                 val resId = when (data.code) {
-                    KeyCode.DELETE -> R.raw.cyb_back
-                    KeyCode.ENTER -> R.raw.cyb_enter
-                    KeyCode.SPACE -> R.raw.cyb_space
-                    else -> R.raw.cyb_key
+                    KeyCode.DELETE -> pack.back
+                    KeyCode.ENTER -> pack.enter
+                    KeyCode.SPACE -> pack.space
+                    else -> pack.key
                 }
                 val soundId = soundIds[resId]
                 if (soundId != null && loadedSoundIds.contains(soundId)) {

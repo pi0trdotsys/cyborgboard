@@ -1128,4 +1128,15 @@
         <item quantity="other">{v} candidates</item>
     </plurals>
 
+    <string name="pref__input_feedback__sound_pack__label" comment="Preference title">Keypress sound pack</string>
+    <string name="enum__sound_pack__cyborg" comment="Enum value label">Cyborg (digital, default)</string>
+    <string name="enum__sound_pack__blue" comment="Enum value label">Mechanical blue (clicky)</string>
+    <string name="enum__sound_pack__brown" comment="Enum value label">Mechanical brown (tactile)</string>
+    <string name="enum__sound_pack__red" comment="Enum value label">Mechanical red (smooth)</string>
+    <string name="enum__sound_pack__topre" comment="Enum value label">Topre (deep thock)</string>
+    <string name="enum__sound_pack__typewriter" comment="Enum value label">Typewriter</string>
+    <string name="enum__sound_pack__terminal" comment="Enum value label">Retro terminal</string>
+    <string name="enum__sound_pack__scifi" comment="Enum value label">Sci-fi</string>
+    <string name="enum__sound_pack__bubble" comment="Enum value label">Bubbles</string>
+    <string name="enum__sound_pack__gameboy" comment="Enum value label">8-bit handheld</string>
 </resources>

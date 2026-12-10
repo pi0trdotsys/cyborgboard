@@ -22,6 +22,7 @@ import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.enumDisplayEntriesOf
 import dev.patrickgold.florisboard.ime.input.HapticVibrationMode
 import dev.patrickgold.florisboard.ime.input.InputFeedbackActivationMode
+import dev.patrickgold.florisboard.ime.input.SoundPack
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.jetpref.datastore.ui.DialogSliderPreference
 import dev.patrickgold.jetpref.datastore.ui.ExperimentalJetPrefDatastoreUi
@@ -50,6 +51,12 @@ fun InputFeedbackScreen() = FlorisScreen {
                 title = stringRes(R.string.pref__input_feedback__audio_enabled__label),
                 summarySwitchDisabled = stringRes(R.string.pref__input_feedback__audio_enabled__summary_disabled),
                 entries = enumDisplayEntriesOf(InputFeedbackActivationMode::class, "audio"),
+            )
+            ListPreference(
+                prefs.inputFeedback.soundPack,
+                title = stringRes(R.string.pref__input_feedback__sound_pack__label),
+                entries = enumDisplayEntriesOf(SoundPack::class),
+                enabledIf = { prefs.inputFeedback.audioEnabled isEqualTo true },
             )
             DialogSliderPreference(
                 prefs.inputFeedback.audioVolume,
