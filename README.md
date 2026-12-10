@@ -19,7 +19,18 @@ user-configurable there), so this project ships a complete keyboard instead.
 
 ![Palette and sounds](docs/images/palette-and-sounds.png)
 
-## What is new in 0.4.0
+## What is new in 0.5.0
+
+- **Typo correction**, not only missing diacritics: keyboard-neighbour slips, swapped and doubled letters (`ppozdrawiam` becomes `pozdrawiam`, `dobrzee` becomes `dobrze`). It applies a fix on space only when it is clearly the best match; otherwise the word stays and the suggestion bar offers options.
+- **Learning**: words you type often are remembered; undoing an autocorrection with one Backspace teaches the original word. Nothing is learned or corrected in password, e-mail and URL fields or in incognito.
+- **Next-word suggestions** (a built-in phrase list plus your own history) and a ranking boost for glide words that fit the previous word.
+- **Quick settings** screen at the top of the menu: theme picker with previews, glide, suggestions, capital letters, number row, sounds and vibration.
+- **7 more themes** (Tokyo Night, Catppuccin, Monokai, Rose Pine, Windows 95, Commodore 64, Hot dog stand) and 4 variants with a picture background (Matrix, Blueprint, Synthwave, circuit board).
+- **Sounds**: listen to a sound pack in settings; separate sounds for finishing a glide and for an applied autocorrection.
+- **Programmer layout**: an Esc / Tab / Ctrl / Alt / arrows row above QWERTY, symbols on long press.
+- **CI**: GitHub Actions builds the APK and runs the unit tests.
+
+## What was new in 0.4.0
 
 - **Glide typing fix for Polish**: `ł` had no key mapping in the gesture engine, so words such as "właśnie" were mismatched. Fixed.
 - **Bigger Polish dictionary** (about 88,000 words, CC BY-SA 4.0 part, see `app/src/main/assets/ime/dict/README-pl.md`).

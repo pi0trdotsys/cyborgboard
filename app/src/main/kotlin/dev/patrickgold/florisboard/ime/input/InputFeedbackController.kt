@@ -120,6 +120,24 @@ class InputFeedbackController private constructor(private val ims: InputMethodSe
         if (prefs.inputFeedback.hapticFeatGestureMovingSwipe.get()) performHapticFeedback(data, 0.05)
     }
 
+    /** Short "swish" when a glide gesture is finished. */
+    fun glideComplete() = playExtra(R.raw.snd_swish, prefs.inputFeedback.audioFeatGestureSwipe.get(), 0.7)
+
+    /** Soft double blip when an autocorrection was applied. */
+    fun autocorrectApplied() = playExtra(R.raw.snd_fix, true, 0.6)
+
+    private fun playExtra(res: Int, allowed: Boolean, factor: Double) {
+        if (!allowed || audioManager == null || !prefs.inputFeedback.audioEnabled.get()) return
+        if (prefs.inputFeedback.audioActivationMode.get() ==
+            InputFeedbackActivationMode.RESPECT_SYSTEM_SETTINGS && !systemAudioEnabled) return
+        scope.launch {
+            val volume = (prefs.inputFeedback.audioVolume.get() * factor) / 100.0
+            if (volume !in 0.01..1.00) return@launch
+            val id = soundIds.getOrPut(res) { soundPool.load(ims.applicationContext, res, 1) }
+            if (loadedSoundIds.contains(id)) soundPool.play(id, volume.toFloat(), volume.toFloat(), 1, 0, 1f)
+        }
+    }
+
     private fun systemPref(id: String): Boolean {
         if (contentResolver == null) return false
         return Settings.System.getInt(contentResolver, id, 0) != 0

@@ -49,6 +49,7 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
     private var lastTime = System.currentTimeMillis()
 
     override fun onGlideComplete(data: GlideTypingGesture.Detector.PointerData) {
+        dev.patrickgold.florisboard.FlorisImeService.inputFeedbackController()?.glideComplete()
         updateSuggestionsAsync(MAX_SUGGESTION_COUNT, true) {
             glideTypingClassifier.clear()
         }

@@ -25,6 +25,7 @@ import dev.patrickgold.florisboard.ime.keyboard.KeyData
 import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKey
 import dev.patrickgold.florisboard.nlpManager
+import dev.patrickgold.florisboard.editorInstance
 import java.text.Normalizer
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
@@ -63,6 +64,7 @@ private fun TextKey.baseCode(): Int {
  */
 class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier {
     private val nlpManager by context.nlpManager()
+    private val editorInstance by context.editorInstance()
 
     private val gesture = Gesture()
     private var keysByCharacter: SparseArrayCompat<TextKey> = SparseArrayCompat()
@@ -112,6 +114,7 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
          * a pointer when the suggestions were already calculated. Avoids a lot of micro pauses.
          */
         private const val SUGGESTION_CACHE_SIZE = 5
+        private const val NEXT_WORD_BOOST = 1.8f
 
         /**
          * For multiple subtypes, the pruner is cached.
@@ -218,6 +221,13 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
         val candidates = arrayListOf<String>()
         val candidateWeights = arrayListOf<Float>()
         val key = keys.firstOrNull() ?: return listOf()
+        // Words that commonly follow the previous word get a ranking boost (e.g. "dzień" -> "dobry").
+        val previousWord = runCatching {
+            editorInstance.activeContent.textBeforeSelection.trimEnd().takeLastWhile { it.isLetter() }
+        }.getOrDefault("")
+        val likelyNext: Set<String> = if (previousWord.isNotEmpty()) {
+            currentSubtype?.let { nlpManager.nextWordSet(it, previousWord) } ?: emptySet()
+        } else emptySet()
         val radius = min(key.visibleBounds.height, key.visibleBounds.width)
         var remainingWords = pruner.pruneByExtremities(gesture, this.keys)
         val userGesture = gesture.resample(SAMPLING_POINTS)
@@ -235,7 +245,8 @@ class StatisticalGlideTypingClassifier(context: Context) : GlideTypingClassifier
                 val locationDistance = calcLocationDistance(wordGesture, userGesture)
                 val shapeProbability = calcGaussianProbability(shapeDistance, 0.0f, SHAPE_STD)
                 val locationProbability = calcGaussianProbability(locationDistance, 0.0f, LOCATION_STD * radius)
-                val frequency = 255f * nlpManager.getFrequencyForWord(currentSubtype!!, word).toFloat()
+                val frequency = 255f * nlpManager.getFrequencyForWord(currentSubtype!!, word).toFloat() *
+                    (if (word.lowercase() in likelyNext) NEXT_WORD_BOOST else 1f)
                 val confidence = 1.0f / (shapeProbability * locationProbability * frequency)
 
                 var candidateDistanceSortedIndex = 0

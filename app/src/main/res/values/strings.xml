@@ -1139,4 +1139,24 @@
     <string name="enum__sound_pack__scifi" comment="Enum value label">Sci-fi</string>
     <string name="enum__sound_pack__bubble" comment="Enum value label">Bubbles</string>
     <string name="enum__sound_pack__gameboy" comment="Enum value label">8-bit handheld</string>
+    <string name="settings__quick__title">Quick settings</string>
+    <string name="settings__quick__home_summary">Theme, typing and sounds in one place</string>
+    <string name="settings__quick__group_look">Look</string>
+    <string name="settings__quick__theme_hint">Tap a theme to use it. More options are in Theme.</string>
+    <string name="settings__quick__group_typing">Typing</string>
+    <string name="settings__quick__glide">Swipe to type</string>
+    <string name="settings__quick__glide_summary">Slide a finger across the letters instead of tapping</string>
+    <string name="settings__quick__suggestions">Word suggestions and autocorrect</string>
+    <string name="settings__quick__suggestions_summary">Shows words above the keyboard and fixes typos on space</string>
+    <string name="settings__quick__capitalize">Capital letters automatically</string>
+    <string name="settings__quick__capitalize_summary">After a full stop and at the start of a sentence</string>
+    <string name="settings__quick__number_row">Number row</string>
+    <string name="settings__quick__number_row_summary">Digits 1-0 above the letters</string>
+    <string name="settings__quick__group_sound">Sound and vibration</string>
+    <string name="settings__quick__sound">Key sounds</string>
+    <string name="settings__quick__sound_summary">Play a click when a key is pressed</string>
+    <string name="settings__quick__vibration">Vibration</string>
+    <string name="settings__quick__vibration_summary">Short buzz when a key is pressed</string>
+    <string name="settings__quick__sound_preview">Listen to the sound pack</string>
+    <string name="settings__quick__sound_preview_summary">Plays a short typing sample</string>
 </resources>

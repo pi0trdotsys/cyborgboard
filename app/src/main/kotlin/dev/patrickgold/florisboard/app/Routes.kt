@@ -129,6 +129,10 @@ object Routes {
         data class SubtypeEdit(val id: Long)
 
         @Serializable
+        @Deeplink("settings/quick")
+        object Quick
+
+        @Serializable
         @Deeplink("settings/theme")
         object Theme
 
@@ -289,6 +293,7 @@ object Routes {
                 SubtypeEditorScreen(payload.id)
             }
 
+            composableWithDeepLink(Settings.Quick::class) { dev.patrickgold.florisboard.app.settings.QuickSettingsScreen() }
             composableWithDeepLink(Settings.Theme::class) { ThemeScreen() }
             composableWithDeepLink(Settings.ThemeManager::class) { navBackStack ->
                 val payload = navBackStack.toRoute<Settings.ThemeManager>()

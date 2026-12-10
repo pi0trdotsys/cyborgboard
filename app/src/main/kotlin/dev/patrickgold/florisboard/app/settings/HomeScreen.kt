@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.SentimentSatisfiedAlt
 import androidx.compose.material.icons.filled.SmartButton
 import androidx.compose.material.icons.filled.Spellcheck
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Keyboard
@@ -105,6 +106,12 @@ fun HomeScreen() = FlorisScreen {
                 }
             }
         }*/
+        Preference(
+            icon = Icons.Default.Star,
+            title = stringRes(R.string.settings__quick__title),
+            summary = stringRes(R.string.settings__quick__home_summary),
+            onClick = { navController.navigate(Routes.Settings.Quick) },
+        )
         Preference(
             icon = Icons.Default.Language,
             title = stringRes(R.string.settings__localization__title),
