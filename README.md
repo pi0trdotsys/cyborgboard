@@ -82,6 +82,8 @@ user-configurable there), so this project ships a complete keyboard instead.
 - **Mechanical typing sounds**: four synthesised samples (key, space, enter, backspace) in
   `app/src/main/res/raw/cyb_*.wav`, played through `SoundPool` with a small random pitch variation.
   Enable them in the keyboard's input feedback settings.
+- **Programmer layout and Termux panel**: Esc / Tab / Ctrl / Alt / arrows above QWERTY, and a **Cmd** key with command
+  snippets you can edit (see 0.5.1 and 0.5.2 above).
 - **Polish dictionary and default layout** (see above).
 - Everything else (glide typing, clipboard, emoji, one-handed mode, resizing, ...) comes from FlorisBoard.
 
@@ -89,30 +91,35 @@ Theme files: `app/src/main/assets/ime/theme/org.florisboard.themes/stylesheets/f
 
 ## Install
 
-1. Build the APK (below) or take it from a release if one is published.
+1. Download `CyborgBoard-<version>.apk` from the [latest release](https://github.com/pi0trdotsys/cyborgboard/releases/latest), or build it yourself (below).
 2. Copy it to your phone, open it and allow installation from this source.
-3. Enable the keyboard in Android settings, then choose a **Cyborg** theme in its settings.
+3. Enable the keyboard in Android settings, then open the app: **Quick settings** has the theme picker.
 
-The debug build uses the application id `dev.patrickgold.florisboard.debug`, so it installs next to a
-regular FlorisBoard. It is signed with a debug key and is not suitable for Google Play.
+The release APK is minified and signed with a debug key (it is not suitable for Google Play). It uses the
+application id `dev.patrickgold.florisboard`, so it replaces a regular FlorisBoard install; a plain
+`assembleDebug` build uses `dev.patrickgold.florisboard.debug` and installs next to it.
 
 ## Build
 
-Requirements: JDK 17+, Android SDK, NDK and CMake as required by the project, and Rust with the
+Requirements: JDK 21, Android SDK, NDK and CMake as required by the project, and Rust with the
 `aarch64-linux-android` target. **Linux / WSL is the easiest route**; on Windows the Rust build needs
 Visual Studio Build Tools (`link.exe`). Keep the path short (Windows has a 260-character limit).
 
 ```bash
 echo "sdk.dir=$HOME/android-sdk" > local.properties
-./gradlew assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleBenchmark      # the same minified APK that is attached to releases
+# APK: app/build/outputs/apk/benchmark/
+./gradlew :app:testDebugUnitTest # unit tests (also run by CI)
 ```
+
+GitHub Actions (`.github/workflows/android.yml`) runs the unit tests and builds the APK on every push and pull request.
 
 ## Status
 
-Builds successfully, **not yet tested on a physical device**, including glide typing and the Polish
-suggestions. Suggestions are plain prefix matching on a frequency list (no learning, no grammar). The sounds
-are synthesised and may need tuning by ear. arm64-v8a only.
+Tested by hand on one physical phone (Android 15, arm64): typo correction and undo, glide typing, the Programmer
+layout (Esc, Tab, Ctrl, Alt, arrows) and the Termux command panel. Not checked on a device: the sounds by ear
+(they are synthesised and may need tuning) and every one of the themes. There is no grammar model; correction
+uses the dictionary, keyboard-neighbour typos and what you teach it. arm64-v8a only.
 
 ## Credits and licence
 

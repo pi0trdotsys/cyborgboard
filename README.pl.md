@@ -81,6 +81,8 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 - **Mechaniczne dźwięki pisania**: cztery syntetyzowane próbki (klawisz, spacja, Enter, Backspace)
   w `app/src/main/res/raw/cyb_*.wav`, odtwarzane przez `SoundPool` z lekką losową zmianą wysokości.
   Włączysz je w ustawieniach opinii przy pisaniu.
+- **Układ Programmer i panel Termux**: Esc / Tab / Ctrl / Alt / strzałki nad QWERTY oraz klawisz **Cmd** z komendami,
+  które możesz edytować (patrz 0.5.1 i 0.5.2 wyżej).
 - **Słownik polski i domyślny układ polski** (patrz wyżej).
 - Reszta (pisanie gestami, schowek, emoji, tryb jednej ręki, zmiana rozmiaru itd.) pochodzi z FlorisBoard.
 
@@ -88,30 +90,35 @@ Pliki motywów: `app/src/main/assets/ime/theme/org.florisboard.themes/stylesheet
 
 ## Instalacja
 
-1. Zbuduj APK (poniżej) albo pobierz go z wydania, jeśli zostanie opublikowane.
+1. Pobierz `CyborgBoard-<wersja>.apk` z [najnowszego wydania](https://github.com/pi0trdotsys/cyborgboard/releases/latest) albo zbuduj go sam (poniżej).
 2. Skopiuj plik na telefon, otwórz go i zezwól na instalację z tego źródła.
-3. Włącz klawiaturę w ustawieniach Androida, a w jej ustawieniach wybierz motyw **Cyborg**.
+3. Włącz klawiaturę w ustawieniach Androida, potem otwórz aplikację: **Szybkie ustawienia** mają wybór motywu.
 
-Wersja debug ma identyfikator aplikacji `dev.patrickgold.florisboard.debug`, więc instaluje się obok
-zwykłego FlorisBoard. Jest podpisana kluczem debugowym i nie nadaje się do Google Play.
+APK z wydania jest zminimalizowany i podpisany kluczem debugowym (nie nadaje się do Google Play). Ma identyfikator
+aplikacji `dev.patrickgold.florisboard`, więc zastępuje zwykłego FlorisBoard; zwykły build `assembleDebug` ma
+`dev.patrickgold.florisboard.debug` i instaluje się obok.
 
 ## Budowanie
 
-Wymagania: JDK 17+, Android SDK, NDK i CMake wymagane przez projekt oraz Rust z celem
+Wymagania: JDK 21, Android SDK, NDK i CMake wymagane przez projekt oraz Rust z celem
 `aarch64-linux-android`. **Najłatwiej na Linuksie lub w WSL**; na Windowsie Rust wymaga Visual Studio
 Build Tools (`link.exe`). Trzymaj krótką ścieżkę projektu (Windows ma limit 260 znaków).
 
 ```bash
 echo "sdk.dir=$HOME/android-sdk" > local.properties
-./gradlew assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleBenchmark      # ten sam zminimalizowany APK, który trafia do wydań
+# APK: app/build/outputs/apk/benchmark/
+./gradlew :app:testDebugUnitTest # testy jednostkowe (uruchamia je też CI)
 ```
+
+GitHub Actions (`.github/workflows/android.yml`) uruchamia testy jednostkowe i buduje APK przy każdym pushu i pull requeście.
 
 ## Stan projektu
 
-Build kończy się powodzeniem, ale **projekt nie był jeszcze testowany na prawdziwym telefonie**, także pisanie
-gestami i polskie podpowiedzi. Podpowiedzi to proste dopasowanie prefiksu na liście frekwencyjnej (bez uczenia się
-i gramatyki). Dźwięki są syntetyzowane i mogą wymagać strojenia na słuch. Tylko arm64-v8a.
+Przetestowane ręcznie na jednym prawdziwym telefonie (Android 15, arm64): korekta literówek i jej cofanie, pisanie
+gestami, układ Programmer (Esc, Tab, Ctrl, Alt, strzałki) i panel komend Termux. Nie sprawdzone na urządzeniu:
+dźwięki na słuch (są syntetyzowane i mogą wymagać strojenia) oraz każdy z motywów. Nie ma modelu gramatyki;
+korekta opiera się na słowniku, pomyłkach na sąsiednie klawisze i na tym, czego ją nauczysz. Tylko arm64-v8a.
 
 ## Autorzy i licencja
 
