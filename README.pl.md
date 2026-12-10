@@ -4,8 +4,11 @@
 
 [🇬🇧 English](README.md) · 🇵🇱 Polski
 
-Szaro-pomarańczowa klawiatura na Androida w stylu mechaniczno-cyborgowym, zbudowana jako fork
-[FlorisBoard](https://github.com/florisboard/florisboard) **v0.5.0-rc02** (Apache-2.0).
+> **Pisz jak maszyna.** Grafitowo-pomarańczowa klawiatura na Androida z duszą mechanika:
+> pisanie gestami, prawdziwy polski słownik i autokorekta oraz dźwięki klawiszy, które słychać.
+
+CyborgBoard to fork [FlorisBoard](https://github.com/florisboard/florisboard) **v0.5.0-rc02** (Apache-2.0).
+Identyfikacja marki (nazwa, paleta, język, ikona) jest opisana w [docs/BRAND.md](docs/BRAND.md).
 
 W Gboard nie da się zmienić tak wielu rzeczy (kolory klawiszy, kolor ścieżki gestów i dźwięki pisania
 nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
@@ -18,6 +21,15 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 | ![Makieta klawiatury](docs/images/keyboard.png) | ![Makieta pisania gestami](docs/images/glide-typing.png) |
 
 ![Paleta i dźwięki](docs/images/palette-and-sounds.png)
+
+## Co nowego w 0.5.3 (zmiana marki)
+
+- **Nowa identyfikacja**: robot zniknął. Ikona launchera to teraz pomarańczowy klawisz ze znakiem zachęty (`>_`)
+  na grafitowym tle, z warstwą monochromatyczną dla ikon tematycznych Androida 13.
+- **Usunięto** motywy „Cyborg (robot)" i ich obraz tła. Motywy *Cyborg Minimal* zostają, a domyślny motyw to nadal
+  *Retro (round keys)*.
+- **Księga marki** w [docs/BRAND.md](docs/BRAND.md): nazwa, hasło, opis, paleta i język. Zasoby generuje
+  `utils/gen_brand_assets.py`.
 
 ## Co nowego w 0.5.2
 
@@ -67,17 +79,16 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 - **Domyślnie polski**: układ QWERTY `pl-PL` z ą ć ę ł ń ó ś ź ż w dymkach długiego naciśnięcia oraz wbudowany
   słownik polski (30 000 słów, NKJP, CC BY 4.0). Napędza podpowiedzi słów i dopasowanie słów przy pisaniu gestami. Angielski nadal działa.
 - **Minimalistyczne motywy**: *Cyborg Minimal* i *Cyborg Minimal (borderless)* mają tę samą szaro-pomarańczową paletę
-  i pomarańczową ścieżkę gestów na płaskim, ciemnym tle, bez obrazu robota.
+  i pomarańczową ścieżkę gestów na płaskim, ciemnym tle.
 - Kod wersji jest wyższy niż w 0.1.3, więc instaluje się jako aktualizacja.
 
 ## Co dodano do FlorisBoard
 
-- **Motywy** „Cyborg (robot)", „Cyborg Minimal" i warianty bez obramowań: ciemne, prawie nieprzezroczyste klawisze,
+- **Motywy** „Cyborg Minimal" i wariant bez obramowań: ciemne, prawie nieprzezroczyste klawisze,
   litery o średniej grubości, spacja i Enter w kształcie pigułki, pomarańczowy stan wciśnięcia, akcenty i **ścieżka gestów**.
   Wybierzesz je w ustawieniach motywu klawiatury.
-- **Tło z robotem** w motywach „Cyborg (robot)" (`images/cyborg_robot.jpg`), przyciemnione, by litery były czytelne.
-- **Ikona i nazwa**: adaptacyjna ikona launchera (głowa robota, której usta to rząd klawiszy, z wersją monochromatyczną),
-  aplikacja nazywa się *CyborgBoard*.
+- **Ikona i nazwa**: adaptacyjna ikona launchera (pomarańczowy klawisz z znakiem zachęty `>_`, z wersją monochromatyczną),
+  aplikacja nazywa się *CyborgBoard* (patrz [docs/BRAND.md](docs/BRAND.md)).
 - **Mechaniczne dźwięki pisania**: cztery syntetyzowane próbki (klawisz, spacja, Enter, Backspace)
   w `app/src/main/res/raw/cyb_*.wav`, odtwarzane przez `SoundPool` z lekką losową zmianą wysokości.
   Włączysz je w ustawieniach opinii przy pisaniu.
@@ -86,13 +97,13 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 - **Słownik polski i domyślny układ polski** (patrz wyżej).
 - Reszta (pisanie gestami, schowek, emoji, tryb jednej ręki, zmiana rozmiaru itd.) pochodzi z FlorisBoard.
 
-Pliki motywów: `app/src/main/assets/ime/theme/org.florisboard.themes/stylesheets/floris_cyborg*.json`.
+Pliki motywów: `app/src/main/assets/ime/theme/org.florisboard.themes/stylesheets/` (motywy Cyborg to `floris_cyborg_minimal*.json`).
 
 ## Instalacja
 
-1. Pobierz `CyborgBoard-<wersja>.apk` z [najnowszego wydania](https://github.com/pi0trdotsys/cyborgboard/releases/latest) albo zbuduj go sam (poniżej).
+1. Pobierz `CyborgBoard-<wersja>.apk` z [najnowszego wydania](https://github.com/pi0trdotsys/cyborgboard/releases/latest) albo zbuduj go (poniżej).
 2. Skopiuj plik na telefon, otwórz go i zezwól na instalację z tego źródła.
-3. Włącz klawiaturę w ustawieniach Androida, potem otwórz aplikację: **Szybkie ustawienia** mają wybór motywu.
+3. Włącz klawiaturę w ustawieniach Androida, a w jej ustawieniach wybierz motyw (np. **Cyborg Minimal**). Wydanie ma ten sam identyfikator aplikacji co wcześniejsze wersje, więc instaluje się jako aktualizacja.
 
 APK z wydania jest zminimalizowany i podpisany kluczem debugowym (nie nadaje się do Google Play). Ma identyfikator
 aplikacji `dev.patrickgold.florisboard`, więc zastępuje zwykłego FlorisBoard; zwykły build `assembleDebug` ma

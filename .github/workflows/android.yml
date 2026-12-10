@@ -18,9 +18,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      # The runner image ships with the Android SDK; only the licences need accepting.
-      - name: Accept Android SDK licences
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      # The runner image ships with the Android SDK, but not with the exact CMake and NDK versions the project pins
+      # (gradle/tools.versions.toml), so install them and accept the licences.
+      - name: Install CMake and NDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          CMAKE=$(grep '^cmake' gradle/tools.versions.toml | cut -d'"' -f2)
+          NDK=$(grep '^ndk' gradle/tools.versions.toml | cut -d'"' -f2)
+          "$SDKM" "cmake;$CMAKE" "ndk;$NDK"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
