@@ -6,7 +6,6 @@ class ThemePreview(val id: String, val label: String, val background: Long, val 
 val THEME_PREVIEWS = listOf(
     ThemePreview("floris_retro", "Retro (round keys)", 0xFF1B1A18, 0xFF2B2A27, 0xFFF5F0E6, 0xFFE8A33D),
     ThemePreview("floris_cyborg_minimal", "Cyborg Minimal", 0xFF121315, 0xFF1B1D21, 0xFFFFFFFF, 0xFFFF7A1A),
-    ThemePreview("floris_cyborg", "Cyborg (robot)", 0xFF121315, 0xFF1B1D21, 0xFFFFFFFF, 0xFFFF7A1A),
     ThemePreview("floris_matrix", "Matrix (green phosphor)", 0xFF020A04, 0xFF0B1C10, 0xFF39FF6A, 0xFF00E055),
     ThemePreview("floris_amber", "Amber terminal", 0xFF140D00, 0xFF251700, 0xFFFFB000, 0xFFFF9A00),
     ThemePreview("floris_synthwave", "Synthwave", 0xFF170A2B, 0xFF2B1650, 0xFFF5E9FF, 0xFFFF2D95),

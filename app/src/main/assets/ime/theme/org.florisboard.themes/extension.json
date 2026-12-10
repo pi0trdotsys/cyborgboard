@@ -213,22 +213,6 @@
       "isNight": true
     },
     {
-      "id": "floris_cyborg",
-      "label": "Cyborg (robot)",
-      "authors": [
-        "cyborgboard"
-      ],
-      "isNight": true
-    },
-    {
-      "id": "floris_cyborg_borderless",
-      "label": "Cyborg (robot, borderless)",
-      "authors": [
-        "cyborgboard"
-      ],
-      "isNight": true
-    },
-    {
       "id": "floris_cyborg_minimal",
       "label": "Cyborg Minimal",
       "authors": [
