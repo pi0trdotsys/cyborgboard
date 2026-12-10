@@ -219,6 +219,19 @@ class LayoutManager(context: Context) {
 
         val computedArrangement: ArrayList<Array<TextKey>> = arrayListOf()
 
+        // The Termux command panel is generated from the user's list of commands.
+        val mainArrangement: LayoutArrangement? =
+            if (keyboardMode == KeyboardMode.SYMBOLS2 && main?.name?.componentId == "termux") {
+                val rows = TermuxCommands.parse(prefs.keyboard.termuxCommands.get()).chunked(4)
+                    .map { row -> row.map { TextKeyData(code = 0, label = it) as AbstractKeyData } }
+                    .toMutableList()
+                val saveKey = TextKeyData(code = KeyCode.TERMUX_SAVE_CLIPBOARD, label = "+")
+                if (rows.isEmpty()) rows.add(listOf(saveKey)) else rows[rows.lastIndex] = rows.last() + saveKey
+                rows
+            } else {
+                mainLayout?.arrangement
+            }
+
         if (extensionLayout != null) {
             for (row in extensionLayout.arrangement) {
                 val rowArray = Array(row.size) { TextKey(row[it]) }
@@ -226,10 +239,10 @@ class LayoutManager(context: Context) {
             }
         }
 
-        if (mainLayout != null && modifierLayout != null) {
-            for (mainRowI in mainLayout.arrangement.indices) {
-                val mainRow = mainLayout.arrangement[mainRowI]
-                if (mainRowI + 1 < mainLayout.arrangement.size) {
+        if (mainArrangement != null && modifierLayout != null) {
+            for (mainRowI in mainArrangement.indices) {
+                val mainRow = mainArrangement[mainRowI]
+                if (mainRowI + 1 < mainArrangement.size) {
                     val rowArray = Array(mainRow.size) { TextKey(mainRow[it]) }
                     computedArrangement.add(rowArray)
                 } else {
@@ -252,12 +265,12 @@ class LayoutManager(context: Context) {
                 val rowArray = Array(modRow.size) { TextKey(modRow[it]) }
                 computedArrangement.add(rowArray)
             }
-        } else if (mainLayout != null && modifierLayout == null) {
-            for (mainRow in mainLayout.arrangement) {
+        } else if (mainArrangement != null && modifierLayout == null) {
+            for (mainRow in mainArrangement) {
                 val rowArray = Array(mainRow.size) { TextKey(mainRow[it]) }
                 computedArrangement.add(rowArray)
             }
-        } else if (mainLayout == null && modifierLayout != null) {
+        } else if (mainArrangement == null && modifierLayout != null) {
             for (modRow in modifierLayout.arrangement) {
                 val rowArray = Array(modRow.size) { TextKey(modRow[it]) }
                 computedArrangement.add(rowArray)
@@ -368,7 +381,11 @@ class LayoutManager(context: Context) {
                 modifier = LTN(LayoutType.SYMBOLS_MOD, extCoreLayout("default"))
             }
             KeyboardMode.SYMBOLS2 -> {
-                main = LTN(LayoutType.SYMBOLS2, subtype.layoutMap.symbols2)
+                // The Programmer layout comes with a Termux command panel on its "Cmd" key.
+                val symbols2 = subtype.layoutMap.symbols2
+                val termuxPanel = subtype.layoutMap.characters.componentId == "programmer" &&
+                    symbols2.componentId == "western"
+                main = LTN(LayoutType.SYMBOLS2, if (termuxPanel) extCoreLayout("termux") else symbols2)
                 modifier = LTN(LayoutType.SYMBOLS2_MOD, extCoreLayout("default"))
             }
             KeyboardMode.SMARTBAR_CLIPBOARD_CURSOR_ROW -> {

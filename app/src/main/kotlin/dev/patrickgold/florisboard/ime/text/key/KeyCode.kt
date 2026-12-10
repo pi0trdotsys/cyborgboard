@@ -123,6 +123,9 @@ object KeyCode {
     const val DRAG_MARKER =                 -991
     const val NOOP =                        -999
 
+    /** Saves the text on the clipboard as a new command of the Termux panel. */
+    const val TERMUX_SAVE_CLIPBOARD =      -9720
+
     const val CHAR_WIDTH_SWITCHER =        -9701
     const val CHAR_WIDTH_FULL =            -9702
     const val CHAR_WIDTH_HALF =            -9703

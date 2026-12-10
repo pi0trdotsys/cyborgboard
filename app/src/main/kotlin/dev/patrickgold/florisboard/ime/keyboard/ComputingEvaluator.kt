@@ -165,7 +165,8 @@ fun ComputingEvaluator.computeLabel(data: KeyData): String? {
                 evaluator.context()?.getString(R.string.key__view_symbols)
             }
             KeyCode.VIEW_SYMBOLS2 -> {
-                evaluator.context()?.getString(R.string.key__view_symbols2)
+                // A layout may give this key its own caption (the Programmer layout labels it "Cmd").
+                data.label.takeIf { it == "Cmd" } ?: evaluator.context()?.getString(R.string.key__view_symbols2)
             }
             KeyCode.HALF_SPACE -> {
                 evaluator.context()?.getString(R.string.key__view_half_space)

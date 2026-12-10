@@ -1118,6 +1118,14 @@
           "nettnikl"
         ],
         "direction": "ltr"
+      },
+      {
+        "id": "termux",
+        "label": "Termux commands",
+        "authors": [
+          "cyborgboard"
+        ],
+        "direction": "ltr"
       }
     ],
     "symbols2Mod": [

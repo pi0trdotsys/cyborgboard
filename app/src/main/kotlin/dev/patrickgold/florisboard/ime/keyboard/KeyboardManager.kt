@@ -77,6 +77,7 @@ import kotlinx.coroutines.sync.withLock
 import org.florisboard.lib.android.AndroidKeyguardManager
 import org.florisboard.lib.android.showLongToast
 import org.florisboard.lib.android.showLongToastSync
+import org.florisboard.lib.android.showShortToast
 import org.florisboard.lib.android.showShortToastSync
 import org.florisboard.lib.android.systemService
 import org.florisboard.lib.kotlin.collectIn
@@ -135,6 +136,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             prefs.keyboard.numberRow.asFlow().collectLatestIn(scope) {
                 updateActiveEvaluators {
                     keyboardCache.clear(KeyboardMode.CHARACTERS)
+                }
+            }
+            prefs.keyboard.termuxCommands.asFlow().collectLatestIn(scope) {
+                updateActiveEvaluators {
+                    keyboardCache.clear(KeyboardMode.SYMBOLS2)
                 }
             }
             prefs.keyboard.hintedNumberRowEnabled.asFlow().collectLatestIn(scope) {
@@ -727,6 +733,27 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         get() = StickyModifiers.alt
         set(value) { StickyModifiers.alt = value }
 
+    /** Adds the text on the clipboard (one line) to the commands of the Termux panel. */
+    private suspend fun saveClipboardAsTermuxCommand() {
+        val text = clipboardManager.primaryClip?.text?.trimEnd('\r', '\n')
+        val message = when {
+            text.isNullOrBlank() -> "Schowek jest pusty / Clipboard is empty"
+            text.contains('\n') -> "Tylko jedna linia / Only a single line"
+            else -> {
+                val current = TermuxCommands.parse(prefs.keyboard.termuxCommands.get())
+                if (text in current) {
+                    "Już zapisane / Already saved"
+                } else if (current.size >= TermuxCommands.MAX_COMMANDS) {
+                    "Limit ${TermuxCommands.MAX_COMMANDS} komend / commands"
+                } else {
+                    prefs.keyboard.termuxCommands.set(TermuxCommands.format(current + text))
+                    "Zapisano / Saved: $text"
+                }
+            }
+        }
+        appContext.showShortToast(message)
+    }
+
     /** The last autocorrection made on Space: what was typed and what it was replaced with. */
     private class AutoFix(val typed: String, val corrected: String, val previous: String?)
     private var lastAutoFix: AutoFix? = null
@@ -787,6 +814,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 stickyCtrl = false
                 stickyAlt = false
             }
+            KeyCode.TERMUX_SAVE_CLIPBOARD -> scope.launch { saveClipboardAsTermuxCommand() }
             KeyCode.CTRL -> stickyCtrl = !stickyCtrl
             KeyCode.ALT -> stickyAlt = !stickyAlt
             KeyCode.ESCAPE -> sendDevKey(KeyEvent.KEYCODE_ESCAPE)

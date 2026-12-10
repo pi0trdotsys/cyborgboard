@@ -1,0 +1,82 @@
+[
+  [
+    {
+      "code": 0,
+      "label": "ls -la"
+    },
+    {
+      "code": 0,
+      "label": "cd .."
+    },
+    {
+      "code": 0,
+      "label": "cd ~"
+    },
+    {
+      "code": 0,
+      "label": "pwd"
+    },
+    {
+      "code": 0,
+      "label": "clear"
+    }
+  ],
+  [
+    {
+      "code": 0,
+      "label": "pkg install "
+    },
+    {
+      "code": 0,
+      "label": "pkg update"
+    },
+    {
+      "code": 0,
+      "label": "pkg upgrade"
+    },
+    {
+      "code": 0,
+      "label": "pkg search "
+    }
+  ],
+  [
+    {
+      "code": 0,
+      "label": "git status"
+    },
+    {
+      "code": 0,
+      "label": "git add ."
+    },
+    {
+      "code": 0,
+      "label": "git commit -m \"\""
+    },
+    {
+      "code": 0,
+      "label": "git push"
+    }
+  ],
+  [
+    {
+      "code": 0,
+      "label": "nano "
+    },
+    {
+      "code": 0,
+      "label": "python "
+    },
+    {
+      "code": 0,
+      "label": "chmod +x "
+    },
+    {
+      "code": 0,
+      "label": "./"
+    },
+    {
+      "code": 0,
+      "label": " && "
+    }
+  ]
+]

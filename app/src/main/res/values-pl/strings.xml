@@ -1048,6 +1048,14 @@
     <string name="enum__sound_pack__scifi" comment="Enum value label">Sci-fi</string>
     <string name="enum__sound_pack__bubble" comment="Enum value label">Bąbelki</string>
     <string name="enum__sound_pack__gameboy" comment="Enum value label">Konsola 8-bit</string>
+    <string name="settings__termux__title">Komendy Termux</string>
+    <string name="settings__termux__home_summary">Własne komendy pod klawiszem Cmd</string>
+    <string name="settings__termux__hint">Jedna komenda w linii (do {max}). Spacje na końcu linii zostają, więc \"nano \" wpisze też spację. Tekst ze schowka możesz też zapisać z klawiatury klawiszem + w panelu Cmd.</string>
+    <string name="settings__termux__group">Lista</string>
+    <string name="settings__termux__paste">Dodaj ze schowka</string>
+    <string name="settings__termux__paste_summary">Dodaje każdą linię skopiowanego tekstu do listy</string>
+    <string name="settings__termux__reset">Przywróć domyślne komendy</string>
+    <string name="settings__termux__reset_summary">Zastępuje listę wbudowanymi komendami</string>
     <string name="settings__quick__title">Szybkie ustawienia</string>
     <string name="settings__quick__home_summary">Motyw, pisanie i dźwięki w jednym miejscu</string>
     <string name="settings__quick__group_look">Wygląd</string>

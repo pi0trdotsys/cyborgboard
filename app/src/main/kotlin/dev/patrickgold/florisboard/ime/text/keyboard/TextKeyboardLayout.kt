@@ -356,6 +356,9 @@ private fun TextKeyButton(
                     .wrapContentSize()
                     .align(if (isTelPadKey) BiasAlignment(-0.5f, 0f) else Alignment.Center),
                 text = customLabel,
+                shrinkToFit = customLabel.length > 2 && key.computedData.code.let {
+                    it == 0 || it == KeyCode.ESCAPE || it == KeyCode.TAB || it == KeyCode.CTRL || it == KeyCode.ALT
+                },
             )
         }
         key.hintedLabel?.let { hintedLabel ->
