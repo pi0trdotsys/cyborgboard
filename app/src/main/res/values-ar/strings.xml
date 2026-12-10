@@ -301,7 +301,12 @@
     <string name="pref__keyboard__capitalization_behavior__label" comment="Preference title">سلوك الأحرف الكبيرة</string>
     <string name="pref__keyboard__font_size_multiplier__label" comment="Preference title">مضاعف حجم الخط</string>
     <string name="pref__keyboard__group_layout__label" comment="Preference group title">التخطيط</string>
+    <string name="pref__keyboard__one_handed_mode__label" comment="Preference title">وضع اليد الواحدة</string>
+    <string name="pref__keyboard__one_handed_mode_scale_factor__label" comment="Preference title">عرض لوحة مفاتيح الوضع بيد واحدة</string>
     <string name="pref__keyboard__landscape_input_ui_mode__label" comment="Preference value">إدخال ملء الشاشة الأفقي</string>
+    <string name="pref__keyboard__height_factor__label" comment="Preference title">ارتفاع لوحة المفاتيح</string>
+    <string name="pref__keyboard__key_spacing__label" comment="Preference title">المسافة بين المفاتيح</string>
+    <string name="pref__keyboard__bottom_offset__label" comment="Preference title">الإزاحة السفلية</string>
     <string name="pref__keyboard__group_keypress__label" comment="Preference group title">ضغط المفتاح</string>
     <string name="pref__keyboard__popup_enabled__label" comment="Preference title">رؤية النافذة المنبثقة</string>
     <string name="pref__keyboard__popup_enabled__summary" comment="Preference summary">إظهار النافذة المنبثقة عندما تضغط على مفتاح</string>
@@ -531,7 +536,9 @@
     <string name="pref__clipboard__use_internal_clipboard__label">استخدم الحافظة الداخلية</string>
     <string name="pref__clipboard__use_internal_clipboard__summary">استخدم الحافظة الداخلية بدلا من حافظة النظام</string>
     <string name="pref__clipboard__sync_from_system_clipboard__label">مزامنة حافظة النظام</string>
+    <string name="pref__clipboard__sync_from_system_clipboard__summary">عند مزامنة حافظة النظام يتم مزامنة حافظة لوحة المفاتيح تلقائيا</string>
     <string name="pref__clipboard__sync_to_system_clipboard__label">مزامنة الى حافظة النظام</string>
+    <string name="pref__clipboard__sync_to_system_clipboard__summary">تحديثات حافظة لوحة المفاتيح يقوم أيضًا بتحديث حافظة النظام</string>
     <string name="pref__clipboard__group_clipboard_suggestion__label">إقتراحات الحافظة</string>
     <string name="pref__clipboard__suggestion_enabled__label" comment="Preference title">إقتراحات محتوى الحافظة</string>
     <string name="pref__clipboard__suggestion_enabled__summary" comment="Preference summary">اقتراح المحتويات المنسوخة في سجل الحافظة</string>
@@ -546,6 +553,8 @@
     <string name="pref__clipboard__auto_clean_sensitive_after__label">التنظيف التلقائي للأصناف الحساسة بعد</string>
     <string name="pref__clipboard__limit_history_size__label">تحديد حجم السجل</string>
     <string name="pref__clipboard__max_history_size__label">الحد الأقصى لحجم السجل</string>
+    <string name="pref__clipboard__clear_primary_clip_deletes_last_item__label">مسح الحافظة الأساسية يؤثر على السجل</string>
+    <string name="pref__clipboard__clear_primary_clip_deletes_last_item__summary">يؤدي مسح السجل الأساسي للحافظة أيضًا إلى حذف آخر إدخال للمحفوظات</string>
     <string name="send_to_clipboard__unknown_error">حدث خطأ غير معروف. حاول مرة اخرى!</string>
     <string name="send_to_clipboard__type_not_supported_error">هذا النوع من الوسائط غير مدعوم.</string>
     <string name="send_to_clipboard__description__copied_image_to_clipboard">نسخ الصورة أدناه إلى الحافظة.</string>
@@ -796,6 +805,8 @@
     <string name="enum__landscape_input_ui_mode__never_show" comment="Enum value label">لا تُظهر أبداً</string>
     <string name="enum__landscape_input_ui_mode__always_show" comment="Enum value label">الإظهار دائماً</string>
     <string name="enum__landscape_input_ui_mode__dynamically_show" comment="Enum value label">يعين بشكل ديناميكي</string>
+    <string name="enum__one_handed_mode__start" comment="Enum value label">وضع اليد اليسرى</string>
+    <string name="enum__one_handed_mode__end" comment="Enum value label">وضع اليد اليمنى</string>
     <string name="enum__shape_corner__top_start" comment="Enum value label">بداية علوية</string>
     <string name="enum__shape_corner__top_end" comment="Enum value label">نهاية علوية</string>
     <string name="enum__shape_corner__bottom_end" comment="Enum value label">نهاية سفلية</string>

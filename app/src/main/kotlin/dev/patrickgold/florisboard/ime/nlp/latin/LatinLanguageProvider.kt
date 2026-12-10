@@ -19,10 +19,12 @@ package dev.patrickgold.florisboard.ime.nlp.latin
 import android.content.Context
 import dev.patrickgold.florisboard.appContext
 import dev.patrickgold.florisboard.ime.core.Subtype
+import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.nlp.SpellingProvider
 import dev.patrickgold.florisboard.ime.nlp.SpellingResult
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.SuggestionProvider
+import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.lib.devtools.flogDebug
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -30,54 +32,22 @@ import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import org.florisboard.lib.android.readText
-import org.k3lp.runtime.K3Content
-
-/**
- * A loaded word dictionary for one language: the word -> frequency map
- * (frequency 0-255, same format as `ime/dict/data.json`) plus the
- * diacritic-stripped index used by [DiacriticAutocorrect].
- */
-data class LanguageDictionary(
-    val words: Map<String, Int>,
-    val strippedIndex: Map<String, List<String>>,
-) {
-    companion object {
-        val EMPTY = LanguageDictionary(emptyMap(), emptyMap())
-    }
-}
+import org.florisboard.lib.kotlin.guardedByLock
 
 class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProvider {
     companion object {
         // Default user ID used for all subtypes, unless otherwise specified.
         // See `ime/core/Subtype.kt` Line 210 and 211 for the default usage
         const val ProviderId = "org.florisboard.nlp.providers.latin"
-
-        /** Language of the fallback dictionary (`ime/dict/data.json`). */
-        const val DEFAULT_LANGUAGE = "en"
-
-        /**
-         * Asset path of the word dictionary for [language] (ISO 639 language
-         * code, e.g. `pl`). Polish uses its own dictionary
-         * (`ime/dict/pl.json`, see its README-pl.md for source and licence);
-         * every other language falls back to the English test dictionary.
-         */
-        fun dictionaryAssetPathFor(language: String): String {
-            return if (language == "pl") "ime/dict/pl.json" else "ime/dict/data.json"
-        }
     }
 
     private val appContext by context.appContext()
 
-    /**
-     * Loaded dictionaries by language. Published via a volatile reference so
-     * [getDiacriticCorrection] can read it lock-free from the input path
-     * (no suspension, no blocking); loading happens in [preload] on IO.
-     * A repeated preload for the same language is a harmless no-op.
-     */
-    @Volatile
-    private var dictionaries: Map<String, LanguageDictionary> = emptyMap()
-
+    private val wordData = guardedByLock { mutableMapOf<String, Int>() }
     private val wordDataSerializer = MapSerializer(String.serializer(), Int.serializer())
+
+    private var loadedLanguage: String? = null
+    private var strippedIndex: Map<String, List<String>> = emptyMap()
 
     override val providerId = ProviderId
 
@@ -102,44 +72,18 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         // The subtype we get here contains a lot of data, however we are only interested in subtype.primaryLocale and
         // subtype.secondaryLocales.
 
-        // Load the dictionary for this subtype's language (Polish gets
-        // pl.json, everything else falls back to data.json). Dictionaries
-        // are cached per language, so switching between two subtypes keeps
-        // both loaded instead of reloading on every switch.
-        val language = subtype.primaryLocale.language
-        if (dictionaries.containsKey(language)) return@withContext
-        val rawData = appContext.assets.readText(dictionaryAssetPathFor(language))
-        val jsonData = Json.decodeFromString(wordDataSerializer, rawData)
-        val dictionary = LanguageDictionary(
-            words = jsonData,
-            strippedIndex = DiacriticAutocorrect.buildStrippedIndex(jsonData.keys),
-        )
-        dictionaries = dictionaries + (language to dictionary)
-    }
-
-    /**
-     * Unambiguous diacritic correction for [word] in [language]
-     * (see [DiacriticAutocorrect]).
-     *
-     * Synchronous and lock-free on purpose: it is called from the input
-     * path (space key) where suspending or blocking is not acceptable.
-     * Returns null when no dictionary for [language] is loaded yet, when
-     * [isPrivateSession] is true (no learning/autocorrect in password or
-     * incognito fields), or when the word must be left alone.
-     */
-    fun getDiacriticCorrection(word: String, language: String, isPrivateSession: Boolean): String? {
-        if (isPrivateSession) return null
-        val dictionary = dictionaries[language] ?: return null
-        return DiacriticAutocorrect.findDiacriticCorrection(
-            word = word,
-            strippedIndex = dictionary.strippedIndex,
-            dictionary = dictionary.words.keys,
-        )
-    }
-
-    private fun dictionaryFor(subtype: Subtype): LanguageDictionary {
-        val language = subtype.primaryLocale.language
-        return dictionaries[language] ?: dictionaries[DEFAULT_LANGUAGE] ?: LanguageDictionary.EMPTY
+        val lang = if (subtype.primaryLocale.base.language == "pl") "pl" else "en"
+        wordData.withLock { wordData ->
+            if (wordData.isEmpty() || loadedLanguage != lang) {
+                val file = if (lang == "pl") "ime/dict/pl.json" else "ime/dict/data.json"
+                val rawData = appContext.assets.readText(file)
+                val jsonData = Json.decodeFromString(wordDataSerializer, rawData)
+                wordData.clear()
+                wordData.putAll(jsonData)
+                loadedLanguage = lang
+                strippedIndex = if (lang == "pl") DiacriticAutocorrect.buildStrippedIndex(wordData.keys) else emptyMap()
+            }
+        }
     }
 
     override suspend fun spell(
@@ -164,26 +108,49 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
 
     override suspend fun suggest(
         subtype: Subtype,
-        content: K3Content,
+        content: EditorContent,
         maxCandidateCount: Int,
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
     ): List<SuggestionCandidate> {
-        return emptyList()
-        /*val word = content.composingText.ifBlank { "next" }
-        val suggestions = buildList {
-            for (n in 0 until maxCandidateCount) {
-                add(WordSuggestionCandidate(
-                    text = "$word$n",
-                    secondaryText = if (n % 2 == 1) "secondary" else null,
-                    confidence = 0.5,
-                    isEligibleForAutoCommit = false,//n == 0 && word.startsWith("auto"),
-                    // We set ourselves as the source provider so we can get notify events for our candidate
+        val typed = content.composingText
+        if (typed.isBlank()) return emptyList()
+        val prefix = typed.lowercase()
+        val capitalize = typed.first().isUpperCase()
+        val allCaps = typed.length > 1 && typed.all { !it.isLetter() || it.isUpperCase() }
+        return wordData.withLock { data ->
+            // Unambiguous Polish diacritic autocorrect: only offered as the auto-commit (first) candidate
+            val fix = if (loadedLanguage == "pl" && !isPrivateSession) {
+                DiacriticAutocorrect.findDiacriticCorrection(typed, strippedIndex, data.keys)
+            } else null
+            val fixCandidate = fix?.let {
+                WordSuggestionCandidate(
+                    text = it,
+                    confidence = 1.0,
+                    isEligibleForAutoCommit = true,
                     sourceProvider = this@LatinLanguageProvider,
-                ))
+                )
             }
+            val rest = data.entries.asSequence()
+                .filter { it.key.startsWith(prefix) && it.key != prefix && !it.key.equals(fix, true) }
+                .sortedByDescending { it.value }
+                .take(if (fixCandidate != null) maxCandidateCount - 1 else maxCandidateCount)
+                .map { (word, score) ->
+                    val text = when {
+                        allCaps -> word.uppercase()
+                        capitalize -> word.replaceFirstChar { it.uppercase() }
+                        else -> word
+                    }
+                    WordSuggestionCandidate(
+                        text = text,
+                        confidence = score / 255.0,
+                        isEligibleForAutoCommit = false,
+                        sourceProvider = this@LatinLanguageProvider,
+                    )
+                }
+                .toList()
+            if (fixCandidate != null) listOf(fixCandidate) + rest else rest
         }
-        return suggestions*/
     }
 
     override suspend fun notifySuggestionAccepted(subtype: Subtype, candidate: SuggestionCandidate) {
@@ -201,11 +168,11 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
     }
 
     override suspend fun getListOfWords(subtype: Subtype): List<String> {
-        return dictionaryFor(subtype).words.keys.toList()
+        return wordData.withLock { it.keys.toList() }
     }
 
     override suspend fun getFrequencyForWord(subtype: Subtype, word: String): Double {
-        return (dictionaryFor(subtype).words[word] ?: 0) / 255.0
+        return wordData.withLock { it.getOrDefault(word, 0) / 255.0 }
     }
 
     override suspend fun destroy() {

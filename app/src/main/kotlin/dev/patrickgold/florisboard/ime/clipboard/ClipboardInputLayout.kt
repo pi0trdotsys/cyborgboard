@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2021-2026 The FlorisBoard Contributors
+ * Copyright (C) 2021-2025 The FlorisBoard Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,9 +16,16 @@
 
 package dev.patrickgold.florisboard.ime.clipboard
 
+import android.content.ContentUris
+import android.graphics.BitmapFactory
+import android.media.MediaMetadataRetriever
+import android.media.ThumbnailUtils
+import android.provider.MediaStore
+import android.util.Size
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -43,6 +50,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridS
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.FilterList
@@ -55,16 +63,13 @@ import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.ToggleOff
 import androidx.compose.material.icons.filled.ToggleOn
 import androidx.compose.material.icons.filled.Videocam
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.outlined.ContentPasteGo
+import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
@@ -75,36 +80,39 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.clipboardManager
 import dev.patrickgold.florisboard.ime.ImeUiMode
+import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardFileStorage
 import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardItem
 import dev.patrickgold.florisboard.ime.clipboard.provider.ItemType
 import dev.patrickgold.florisboard.ime.keyboard.FlorisImeSizing
-import dev.patrickgold.florisboard.ime.keyboard3.ImeActions
-import dev.patrickgold.florisboard.ime.keyboard3.LocalImeController
-import dev.patrickgold.florisboard.ime.keyboard3.interaction.LocalInteractionController
-import dev.patrickgold.florisboard.ime.keyboard3.interaction.showShortToast
-import dev.patrickgold.florisboard.ime.keyboard3.ui.ImeKeyButton
+import dev.patrickgold.florisboard.ime.media.KeyboardLikeButton
 import dev.patrickgold.florisboard.ime.smartbar.AnimationDuration
 import dev.patrickgold.florisboard.ime.smartbar.VerticalEnterTransition
 import dev.patrickgold.florisboard.ime.smartbar.VerticalExitTransition
+import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
-import dev.patrickgold.florisboard.ime.theme.ImeUiAttrs
+import dev.patrickgold.florisboard.keyboardManager
+import dev.patrickgold.florisboard.lib.observeAsNonNullState
 import dev.patrickgold.florisboard.lib.observeAsTransformingState
 import dev.patrickgold.florisboard.lib.util.NetworkUtils
-import dev.patrickgold.jetpref.datastore.model.collectAsState
+import dev.patrickgold.jetpref.datastore.model.observeAsState
+import java.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.florisboard.lib.android.AndroidKeyguardManager
+import org.florisboard.lib.android.AndroidVersion
+import org.florisboard.lib.android.showShortToast
+import org.florisboard.lib.android.showShortToastSync
 import org.florisboard.lib.android.systemService
 import org.florisboard.lib.compose.LocalLocalizedDateTimeFormatter
 import org.florisboard.lib.compose.autoMirrorForRtl
@@ -121,9 +129,6 @@ import org.florisboard.lib.snygg.ui.SnyggIcon
 import org.florisboard.lib.snygg.ui.SnyggIconButton
 import org.florisboard.lib.snygg.ui.SnyggRow
 import org.florisboard.lib.snygg.ui.SnyggText
-import org.florisboard.lib.snygg.ui.rememberImageRequest
-import java.time.Instant
-import kotlin.time.Duration.Companion.milliseconds
 
 private val ItemWidth = 200.dp
 private val DialogWidth = 240.dp
@@ -138,46 +143,36 @@ fun ClipboardInputLayout(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val clipboardManager by context.clipboardManager()
-    val imeController = LocalImeController.current
-    val interactionController = LocalInteractionController.current
+    val keyboardManager by context.keyboardManager()
     val androidKeyguardManager = remember { context.systemService(AndroidKeyguardManager::class) }
 
     val deviceLocked = androidKeyguardManager.let { it.isDeviceLocked || it.isKeyguardLocked }
-    val historyEnabled by prefs.clipboard.historyEnabled.collectAsState()
-    val historyShowSensitiveEnabled by prefs.clipboard.historyShowSensitiveEnabled.collectAsState()
+    val historyEnabled by prefs.clipboard.historyEnabled.observeAsState()
+    val unfilteredHistory by clipboardManager.history.observeAsNonNullState()
 
     var isFilterRowShown by remember { mutableStateOf(false) }
-    var isSensitiveRevealed by remember { mutableStateOf(false) }
     val activeFilterTypes = remember { mutableStateSetOf<ItemType>() }
 
-    val unfilteredHistory by clipboardManager.historyFlow.collectAsState()
-    val hasSensitiveItems = unfilteredHistory.all.any { it.isSensitive }
-    val filteredHistory = remember(unfilteredHistory, activeFilterTypes.toSet()) {
+    val history = remember(unfilteredHistory, activeFilterTypes.toSet()) {
         if (activeFilterTypes.isEmpty()) {
             unfilteredHistory
         } else {
             unfilteredHistory.all
                 .filter { activeFilterTypes.contains(it.type) }
-                .let { ClipboardHistory(it) }
+                .let { ClipboardManager.ClipboardHistory(it) }
         }
     }
 
     val gridState = rememberLazyStaggeredGridState()
-    var popupItem by remember(filteredHistory) { mutableStateOf<ClipboardItem?>(null) }
+    var popupItem by remember(history) { mutableStateOf<ClipboardItem?>(null) }
     var showClearAllHistory by remember { mutableStateOf(false) }
 
     fun isPopupSurfaceActive() = popupItem != null || showClearAllHistory
 
     LaunchedEffect(isFilterRowShown) {
-        delay(AnimationDuration.milliseconds)
+        delay(AnimationDuration.toLong())
         if (!isFilterRowShown) {
             activeFilterTypes.clear()
-        }
-    }
-
-    LaunchedEffect(hasSensitiveItems) {
-        if (!hasSensitiveItems) {
-            isSensitiveRevealed = false
         }
     }
 
@@ -198,13 +193,7 @@ fun ClipboardInputLayout(
                 .aspectRatio(1f)
             SnyggIconButton(
                 elementName = FlorisImeUi.ClipboardHeaderButton.elementName,
-                onClick = {
-                    imeController.updateStateBlocking {
-                        state = state.copy(
-                            flags = state.flags.withImeUiMode(ImeUiMode.TEXT),
-                        )
-                    }
-                },
+                onClick = { keyboardManager.activeState.imeUiMode = ImeUiMode.TEXT },
                 modifier = sizeModifier,
             ) {
                 SnyggIcon(
@@ -230,27 +219,11 @@ fun ClipboardInputLayout(
                     },
                 )
             }
-            if (!historyShowSensitiveEnabled) {
-                SnyggIconButton(
-                    elementName = FlorisImeUi.ClipboardHeaderButton.elementName,
-                    onClick = { isSensitiveRevealed = !isSensitiveRevealed },
-                    modifier = sizeModifier,
-                    enabled = !deviceLocked && historyEnabled && !isPopupSurfaceActive() && hasSensitiveItems,
-                ) {
-                    SnyggIcon(
-                        imageVector = if (isSensitiveRevealed) {
-                            Icons.Default.Visibility
-                        } else {
-                            Icons.Default.VisibilityOff
-                        },
-                    )
-                }
-            }
             SnyggIconButton(
                 elementName = FlorisImeUi.ClipboardHeaderButton.elementName,
                 onClick = { showClearAllHistory = true },
                 modifier = sizeModifier.autoMirrorForRtl(),
-                enabled = !deviceLocked && historyEnabled && filteredHistory.all.isNotEmpty() && !isPopupSurfaceActive(),
+                enabled = !deviceLocked && historyEnabled && unfilteredHistory.all.isNotEmpty() && !isPopupSurfaceActive(),
             ) {
                 SnyggIcon(
                     imageVector = Icons.Default.DeleteSweep,
@@ -270,11 +243,14 @@ fun ClipboardInputLayout(
                     },
                 )
             }
-            ImeKeyButton(
-                elementName = FlorisImeUi.ClipboardHeaderButton.elementName,
-                output = ImeActions.Backspace,
+            KeyboardLikeButton(
                 modifier = sizeModifier,
-            )
+                inputEventDispatcher = keyboardManager.inputEventDispatcher,
+                keyData = TextKeyData.DELETE,
+                elementName = FlorisImeUi.ClipboardHeaderButton.elementName,
+            ) {
+                SnyggIcon(imageVector = Icons.AutoMirrored.Outlined.Backspace)
+            }
         }
     }
 
@@ -285,10 +261,8 @@ fun ClipboardInputLayout(
         contentScrollInsteadOfClip: Boolean,
         modifier: Modifier = Modifier,
     ) {
-        val attributes = remember(item.type) {
-            mapOf(
-                ImeUiAttrs.ClipboardItemType.eq(item.type),
-            )
+        val attributes = remember(item) {
+            mapOf("type" to item.type.toString().lowercase())
         }
         SnyggBox(
             elementName = elementName,
@@ -306,40 +280,70 @@ fun ClipboardInputLayout(
                 },
             ),
         ) {
-            if (item.type == ItemType.IMAGE || item.type == ItemType.VIDEO) {
-                val uri = item.uri!!
-                var errorMessage: String? by remember(uri) { mutableStateOf(null) }
-
-                val itemType = item.type.name.lowercase()
-                val isVideo = item.type == ItemType.VIDEO
-
-                val errorText = errorMessage
-                if (errorText == null) {
-                    AsyncImage(
-                        model = rememberImageRequest(uri, useFirstFrame = isVideo),
-                        contentDescription = "Clipboard media item with type $itemType",
-                        onError = { state ->
-                            errorMessage = state.result.throwable.message
-                                ?: "Unable to load $itemType at $uri"
-                        },
+            if (item.type == ItemType.IMAGE) {
+                val id = ContentUris.parseId(item.uri!!)
+                val file = ClipboardFileStorage.getFileForId(context, id)
+                val bitmap = remember(id) {
+                    runCatching {
+                        check(file.exists()) { "Unable to resolve image at ${file.absolutePath}" }
+                        val rawBitmap = BitmapFactory.decodeFile(file.absolutePath)
+                        checkNotNull(rawBitmap) { "Unable to decode image at ${file.absolutePath}" }
+                        rawBitmap.asImageBitmap()
+                    }
+                }
+                if (bitmap.isSuccess) {
+                    Image(
                         modifier = Modifier.fillMaxWidth(),
+                        bitmap = bitmap.getOrThrow(),
+                        contentDescription = null,
                         contentScale = ContentScale.FillWidth,
                     )
-                    if (isVideo) {
-                        Icon(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(top = 4.dp, end = 4.dp)
-                                .background(Color.White, CircleShape),
-                            imageVector = Icons.Default.Videocam,
-                            contentDescription = "Videocam Icon",
-                            tint = Color.Black,
-                        )
-                    }
                 } else {
                     SnyggText(
                         modifier = Modifier.fillMaxWidth(),
-                        text = errorText,
+                        text = bitmap.exceptionOrNull()?.message ?: "Unknown error",
+                    )
+                }
+            } else if (item.type == ItemType.VIDEO) {
+                val id = ContentUris.parseId(item.uri!!)
+                val file = ClipboardFileStorage.getFileForId(context, id)
+                val bitmap = remember(id) {
+                    runCatching {
+                        check(file.exists()) { "Unable to resolve video at ${file.absolutePath}" }
+                        val rawBitmap = if (AndroidVersion.ATLEAST_API29_Q) {
+                            val dataRetriever = MediaMetadataRetriever()
+                            dataRetriever.setDataSource(file.absolutePath)
+                            val width = dataRetriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+                            val height = dataRetriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+                            ThumbnailUtils.createVideoThumbnail(file, Size(width!!.toInt(), height!!.toInt()), null)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            ThumbnailUtils.createVideoThumbnail(file.absolutePath, MediaStore.Video.Thumbnails.MINI_KIND)
+                        }
+                        checkNotNull(rawBitmap) { "Unable to decode video at ${file.absolutePath}" }
+                        rawBitmap.asImageBitmap()
+                    }
+                }
+                if (bitmap.isSuccess) {
+                    Image(
+                        modifier = Modifier.fillMaxWidth(),
+                        bitmap = bitmap.getOrThrow(),
+                        contentDescription = null,
+                        contentScale = ContentScale.FillWidth,
+                    )
+                    Icon(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(start = 4.dp, bottom = 4.dp)
+                            .background(Color.White, CircleShape),
+                        imageVector = Icons.Default.Videocam,
+                        contentDescription = null,
+                        tint = Color.Black,
+                    )
+                } else {
+                    SnyggText(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = bitmap.exceptionOrNull()?.message ?: "Unknown error",
                     )
                 }
             } else {
@@ -354,7 +358,7 @@ fun ClipboardInputLayout(
                         modifier = Modifier
                             .fillMaxWidth()
                             .run { if (contentScrollInsteadOfClip) this.florisVerticalScroll() else this },
-                        text = item.displayText(showSensitive = historyShowSensitiveEnabled || isSensitiveRevealed),
+                        text = item.displayText(),
                     )
                 }
             }
@@ -367,7 +371,7 @@ fun ClipboardInputLayout(
             modifier = Modifier.fillMaxSize(),
         ) {
             val historyAlpha by animateFloatAsState(targetValue = if (isPopupSurfaceActive()) 0.12f else 1f)
-            val staggeredGridCells by prefs.clipboard.historyNumGridColumns()
+            val staggeredGridCells by prefs.clipboard.numHistoryGridColumns()
                 .observeAsTransformingState { numGridColumns ->
                     if (numGridColumns == CLIPBOARD_HISTORY_NUM_GRID_COLUMNS_AUTO) {
                         StaggeredGridCells.Adaptive(160.dp)
@@ -417,10 +421,10 @@ fun ClipboardInputLayout(
                             itemType: ItemType,
                         ) {
                             val active = activeFilterTypes.contains(itemType)
-                            val attributes = remember(active, itemType) {
+                            val attributes = remember(active) {
                                 mapOf(
-                                    ImeUiAttrs.ClipboardFilterState.eq(active),
-                                    ImeUiAttrs.ClipboardItemType.eq(itemType),
+                                    "state" to if (active) "active" else "inactive",
+                                    "type" to itemType.toString().lowercase(),
                                 )
                             }
                             SnyggChip(
@@ -464,17 +468,17 @@ fun ClipboardInputLayout(
                         columns = staggeredGridCells,
                     ) {
                         clipboardItems(
-                            items = filteredHistory.pinned,
+                            items = history.pinned,
                             key = "pinned-header",
                             title = R.string.clipboard__group_pinned,
                         )
                         clipboardItems(
-                            items = filteredHistory.recent,
+                            items = history.recent,
                             key = "recent-header",
                             title = R.string.clipboard__group_recent,
                         )
                         clipboardItems(
-                            items = filteredHistory.other,
+                            items = history.other,
                             key = "other-header",
                             title = R.string.clipboard__group_other,
                         )
@@ -495,9 +499,7 @@ fun ClipboardInputLayout(
                     SnyggColumn(modifier = Modifier.weight(0.5f)) {
                         ClipItemView(
                             elementName = FlorisImeUi.ClipboardItemPopup.elementName,
-                            modifier = Modifier
-                                .widthIn(max = ItemWidth)
-                                .weight(1f, fill = false),
+                            modifier = Modifier.widthIn(max = ItemWidth),
                             item = popupItem!!,
                             contentScrollInsteadOfClip = true,
                         )
@@ -530,11 +532,11 @@ fun ClipboardInputLayout(
                                 icon = Icons.Default.Delete,
                                 text = stringRes(R.string.clip__delete_item),
                             ) {
-                                clipboardManager.deleteClip(popupItem!!, onlyIfUnpinned = false)
+                                clipboardManager.deleteClip(popupItem!!)
                                 popupItem = null
                             }
                             PopupAction(
-                                icon = Icons.Outlined.ContentPasteGo,
+                                icon = Icons.Outlined.ContentPaste,
                                 text = stringRes(R.string.clip__paste_item),
                             ) {
                                 clipboardManager.pasteItem(popupItem!!)
@@ -565,23 +567,13 @@ fun ClipboardInputLayout(
                     ) {
                         SnyggText(
                             elementName = FlorisImeUi.ClipboardClearAllDialogMessage.elementName,
-                            text = stringRes(
-                                if (isFilterRowShown) {
-                                    R.string.clipboard__confirm_clear_filtered_history__message
-                                } else {
-                                    R.string.clipboard__confirm_clear_unfiltered_history__message
-                                }
-                            ),
+                            text = stringRes(R.string.clipboard__confirm_clear_history__message),
                         )
                         SnyggRow(FlorisImeUi.ClipboardClearAllDialogButtons.elementName) {
                             Spacer(modifier = Modifier.weight(1f))
                             SnyggButton(
                                 elementName = FlorisImeUi.ClipboardClearAllDialogButton.elementName,
-                                attributes = remember {
-                                    mapOf(
-                                        ImeUiAttrs.ClipboardDialogAction.eq(false),
-                                    )
-                                },
+                                attributes = mapOf("action" to "no"),
                                 onClick = {
                                     showClearAllHistory = false
                                 },
@@ -590,20 +582,14 @@ fun ClipboardInputLayout(
                                     text = stringRes(R.string.action__no),
                                 )
                             }
-                            val clearedHistoryMsg = stringRes(R.string.clipboard__cleared_history)
                             SnyggButton(
                                 elementName = FlorisImeUi.ClipboardClearAllDialogButton.elementName,
-                                attributes = remember {
-                                    mapOf(
-                                        ImeUiAttrs.ClipboardDialogAction.eq(true),
-                                    )
-                                },
+                                attributes = mapOf("action" to "yes"),
                                 onClick = {
-                                    scope.launch {
-                                        clipboardManager.clearExactHistory(filteredHistory.unpinned)
-                                        interactionController.showShortToast(clearedHistoryMsg)
-                                    }
+                                    clipboardManager.clearHistory()
+                                    context.showShortToastSync(R.string.clipboard__cleared_history)
                                     showClearAllHistory = false
+                                    isFilterRowShown = false
                                 },
                             ) {
                                 SnyggText(
@@ -684,7 +670,7 @@ fun ClipboardInputLayout(
             HistoryLockedView()
         } else {
             if (historyEnabled) {
-                if (filteredHistory.all.isNotEmpty() || !activeFilterTypes.isEmpty()) {
+                if (history.all.isNotEmpty() || !activeFilterTypes.isEmpty()) {
                     HistoryMainView()
                 } else {
                     HistoryEmptyView()

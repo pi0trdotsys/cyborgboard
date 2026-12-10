@@ -1,10 +1,7 @@
-
 import org.gradle.api.tasks.testing.logging.TestLogEvent
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 /*
- * Copyright (C) 2025-2026 The FlorisBoard Contributors
+ * Copyright (C) 2025 The FlorisBoard Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,61 +17,55 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
  */
 
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.agp.multiplatform.library)
+    alias(libs.plugins.agp.library)
+    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.plugin.compose)
-    alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlinx.kover)
 }
 
-kotlin {
-    android {
-        namespace = "org.florisboard.lib.snygg"
-        compileSdk = providers.gradleProperty("projectCompileSdk").get().toInt()
-        minSdk = providers.gradleProperty("projectMinSdk").get().toInt()
+val projectMinSdk: String by project
+val projectCompileSdk: String by project
 
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_11)
-        }
+android {
+    namespace = "org.florisboard.lib.snygg"
+    compileSdk = projectCompileSdk.toInt()
 
-        withHostTestBuilder {}.configure {}
+    defaultConfig {
+        minSdk = projectMinSdk.toInt()
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        consumerProguardFiles("consumer-rules.pro")
     }
-    compilerOptions {
-        freeCompilerArgs.set(listOf(
+
+    buildFeatures {
+        compose = true
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        create("beta") {
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    kotlinOptions {
+        jvmTarget = "11"
+        freeCompilerArgs = listOf(
             "-Xconsistent-data-class-copy-visibility",
-        ))
-    }
-
-    sourceSets {
-        commonMain.dependencies {
-            implementation(projects.lib.kotlin)
-
-            api(libs.material.kolor)
-
-            implementation(libs.compose.multiplatform.runtime)
-            implementation(libs.compose.multiplatform.foundation)
-            implementation(libs.compose.multiplatform.material3)
-            // TODO: remove and replace with imageVector or XML asset.
-            //  This is only used in SnygIcon preview.
-            implementation(libs.compose.multiplatform.material.icons.extended)
-
-            implementation(libs.coil.compose)
-            implementation(libs.coil.gif)
-            implementation(libs.coil.video)
-            implementation(libs.kotlinx.serialization.json)
-        }
-
-        androidMain.dependencies {
-            implementation(projects.lib.android)
-
-            implementation(libs.androidx.core.ktx)
-            implementation(libs.androidx.compose.ui.tooling.preview)
-        }
-
-        commonTest.dependencies {
-            implementation(libs.kotlin.test.junit5)
-        }
+            "-Xwhen-guards",
+        )
     }
 }
 
@@ -89,25 +80,38 @@ kover {
     useJacoco()
 }
 
+dependencies {
+    implementation(project(":lib:android"))
+    implementation(project(":lib:color"))
+    implementation(project(":lib:kotlin"))
+
+    val composeBom = platform(libs.androidx.compose.bom)
+    implementation(composeBom)
+    // testImplementation(composeBom)
+    // androidTestImplementation(composeBom)
+
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.ui)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.gif)
+    implementation(libs.kotlinx.serialization.json)
+
+    testImplementation(libs.kotlin.test.junit5)
+}
+
 tasks.register<JavaExec>("generateJsonSchema") {
-    description = "Generate the JSON schema for Snygg themes"
-    group = "Generation"
-    dependsOn("compileAndroidMain")
+    dependsOn("build")
     mainClass.set("org.florisboard.lib.snygg.SnyggJsonSchemaGenerator")
-    val debugRuntime = configurations.named("androidRuntimeClasspath")
-    val compileTask = tasks.named<KotlinCompile>("compileAndroidMain")
-    val debugRuntimeArtifactView = debugRuntime.get().incoming.artifactView {
-        attributes { attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, "android-classes") }
-    }
+    val debugVariant = android.libraryVariants.first { it.name == "debug" }
     classpath = files(
-        compileTask.map { it.destinationDirectory },
-        debugRuntimeArtifactView.files
+        debugVariant.javaCompileProvider.get().classpath.map { it.absolutePath },
     )
     args = listOf("schemas/stylesheet.schema.json")
     workingDir = projectDir
     standardOutput = System.out
 }
 
-tasks.matching { it.name == "compileAndroidMain" }.configureEach {
-    finalizedBy("generateJsonSchema")
-}
+tasks["build"].finalizedBy("generateJsonSchema")

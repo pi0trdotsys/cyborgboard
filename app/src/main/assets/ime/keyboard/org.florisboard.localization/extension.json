@@ -29,7 +29,7 @@
     { "id": "ar", "authors": [ "HeiWiper" ] },
     { "id": "ast", "authors": [ "Softastur" ] },
     { "id": "bg", "authors": [ "iorvethe" ] },
-    { "id": "bn-unijoy", "authors": [ "RHJihan" ] },
+    { "id": "bn-BD", "authors": [ "iamrasel" ] },
     { "id": "ca", "authors": [ "mikelloc" ] },
     { "id": "cjk", "authors": [ "moonbeamcelery" ] },
     { "id": "ckb", "authors": [ "GoRaN" ] },
@@ -57,10 +57,8 @@
     { "id": "it", "authors": [ "patrickgold" ] },
     { "id": "iw", "authors": [ "Antony" ] },
     { "id": "ja-JP-jis", "authors": [ "waelwindows" ] },
-    { "id": "ka-std", "authors": [ "nE" ] },
     { "id": "kab", "authors": [ "yanis867" ] },
     { "id": "ko", "authors": [ "patrickgold", "Hayleia" ] },
-    { "id": "ko-KR", "authors": [ "Shunnuo" ] },
     { "id": "ku", "authors": [ "GoRaN" ] },
     { "id": "lt", "authors": [ "patrickgold" ] },
     { "id": "lv", "authors": [ "patrickgold", "eandersons" ] },
@@ -434,15 +432,6 @@
       }
     },
     {
-      "languageTag": "ka-GE",
-      "composer": "org.florisboard.composers:appender",
-      "currencySet": "org.florisboard.currencysets:georgian_lari",
-      "popupMapping": "org.florisboard.localization:ka-std",
-      "preferred": {
-        "characters": "org.florisboard.layouts:georgian_standard"
-      }
-    },
-    {
       "languageTag": "ru",
       "composer": "org.florisboard.composers:appender",
       "currencySet": "org.florisboard.currencysets:russian_ruble",
@@ -618,15 +607,6 @@
       }
     },
     {
-      "languageTag": "ko-KR",
-      "composer": "org.florisboard.composers:hangul-unicode",
-      "currencySet": "org.florisboard.currencysets:south_korean_won",
-      "popupMapping": "org.florisboard.localization:ko",
-      "preferred": {
-        "characters": "org.florisboard.layouts:korean_phonetic"
-      }
-    },
-    {
       "languageTag": "lt-LT",
       "composer": "org.florisboard.composers:appender",
       "currencySet": "org.florisboard.currencysets:euro",
@@ -719,20 +699,9 @@
       "languageTag": "bn-BD",
       "composer": "org.florisboard.composers:appender",
       "currencySet": "org.florisboard.currencysets:bangladeshi_taka",
-      "popupMapping": "org.florisboard.localization:bn-unijoy",
+      "popupMapping": "org.florisboard.localization:bn-BD",
       "preferred": {
-        "characters": "org.florisboard.layouts:bengali_unijoy",
-        "numericRow": "org.florisboard.layouts:bengali",
-        "numericAdvanced": "org.florisboard.layouts:bengali"
-      }
-    },
-    {
-      "languageTag": "bn-IN",
-      "composer": "org.florisboard.composers:appender",
-      "currencySet": "org.florisboard.currencysets:indian_rupee",
-      "popupMapping": "org.florisboard.localization:bn-unijoy",
-      "preferred": {
-        "characters": "org.florisboard.layouts:bengali_unijoy",
+        "characters": "org.florisboard.layouts:bengali_bd",
         "numericRow": "org.florisboard.layouts:bengali",
         "numericAdvanced": "org.florisboard.layouts:bengali"
       }

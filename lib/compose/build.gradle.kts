@@ -1,8 +1,5 @@
-import com.android.build.api.dsl.LibraryExtension
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 /*
- * Copyright (C) 2025-2026 The FlorisBoard Contributors
+ * Copyright (C) 2025 The FlorisBoard Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,25 +16,19 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.agp.library)
+    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.plugin.compose)
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_11)
-        freeCompilerArgs.set(listOf(
-            "-opt-in=kotlin.contracts.ExperimentalContracts",
-            "-Xcontext-parameters",
-        ))
-    }
-}
+val projectMinSdk: String by project
+val projectCompileSdk: String by project
 
-configure<LibraryExtension> {
+android {
     namespace = "org.florisboard.lib.compose"
-    compileSdk = providers.gradleProperty("projectCompileSdk").get().toInt()
+    compileSdk = projectCompileSdk.toInt()
 
     defaultConfig {
-        minSdk = providers.gradleProperty("projectMinSdk").get().toInt()
+        minSdk = projectMinSdk.toInt()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
@@ -65,11 +56,19 @@ configure<LibraryExtension> {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    kotlinOptions {
+        jvmTarget = "11"
+        freeCompilerArgs = listOf(
+            "-Xconsistent-data-class-copy-visibility",
+            "-Xwhen-guards",
+        )
+    }
 }
 
 dependencies {
-    implementation(projects.lib.android)
-    implementation(projects.lib.kotlin)
+    implementation(project(":lib:android"))
+    implementation(project(":lib:color"))
+    implementation(project(":lib:kotlin"))
 
     val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)

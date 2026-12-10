@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 The FlorisBoard Contributors
+ * Copyright (C) 2025 The FlorisBoard Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,65 +16,32 @@
 
 package dev.patrickgold.florisboard.ime.theme
 
-import dev.patrickgold.florisboard.ime.io.FlorisRef
-import dev.patrickgold.florisboard.ime.io.Storage
-import dev.patrickgold.florisboard.ime.io.canonicalizeOrNull
+import android.content.Context
 import dev.patrickgold.florisboard.lib.devtools.flogError
+import org.florisboard.lib.kotlin.io.subFile
 import org.florisboard.lib.snygg.value.SnyggAssetResolver
 import java.net.URI
 
-// TODO this class needs a proper rewrite
-class FlorisAssetResolver(val theme: ThemeController.Theme) : SnyggAssetResolver {
+class FlorisAssetResolver(val context: Context, val themeInfo: ThemeManager.ThemeInfo) : SnyggAssetResolver {
     override fun resolveAbsolutePath(uri: String) = runCatching {
         val uri = URI.create(uri)
         require(uri.scheme == "flex")
         require(uri.authority.isNullOrEmpty())
-        val extensionRef = checkNotNull(theme.extensionRef) { "Loaded directory was null" }
-        val storage = checkNotNull(theme.storage) { "Storage was null" }
-        if (extensionRef.isAssets) {
-            return@runCatching resolveBundledAsset(storage, extensionRef, uri.path ?: "")
+        val baseDir = checkNotNull(themeInfo.loadedDir) { "Loaded directory was null" }
+        val basePath = baseDir.canonicalPath
+        val canonicalFile = baseDir.subFile(uri.path).canonicalFile
+        val canonicalPath = canonicalFile.path
+        check(canonicalPath.startsWith(basePath)) {
+            "Calculated path '$canonicalPath' does not start with base path '$basePath'"
         }
-        check(extensionRef.isCache || extensionRef.isInternal)
-        // resolve implies within storage bounds & exists
-        val (fs, extPath) = storage.resolve(extensionRef)
-        val assetPath = fs.canonicalizeOrNull(
-            path = extPath / (uri.path ?: "").removePrefix("/"),
-            base = extPath,
-        )
-        checkNotNull(assetPath) {
-            "Calculated path '$assetPath' is not within extension directory"
+        check(canonicalFile.exists()) {
+            "Calculated path '$canonicalPath' does not exist"
         }
-        check(fs.metadataOrNull(assetPath)?.isRegularFile == true) {
-            "Calculated path '$assetPath' is not a file"
+        check(canonicalFile.isFile()) {
+            "Calculated path '$canonicalPath' is not a file"
         }
-        assetPath.toString()
+        canonicalPath
     }.onFailure { exception ->
-        flogError { "FlorisAssetResolver failed to resolve URI '$uri'\n  error: ${exception.message}\n  with:  $theme" }
-    }
-
-    /**
-     * Bundled (APK) assets are not regular files, so they are copied once into the cache directory and
-     * the absolute path of that copy is returned. This allows built-in themes to use images and fonts.
-     */
-    private fun resolveBundledAsset(storage: Storage, extensionRef: FlorisRef, relPath: String): String {
-        val rel = relPath.removePrefix("/")
-        require(rel.isNotEmpty() && rel.split('/').none { it == ".." || it.isEmpty() }) { "Invalid asset path '$rel'" }
-        val srcRef = extensionRef.subRef(rel)
-        val srcMeta = checkNotNull(storage.metadataOrNull(srcRef)) { "Bundled asset '$rel' does not exist" }
-        check(srcMeta.isRegularFile) { "Bundled asset '$rel' is not a file" }
-        val extKey = extensionRef.relativeTo(FlorisRef.assets("/"))
-        val baseRef = FlorisRef.cache("bundled-theme-assets")
-        val extDir = baseRef.subRef(extKey)
-        val dstRef = extDir.subRef(rel)
-        val cachedSize = storage.metadataOrNull(dstRef)?.size
-        if (cachedSize == null || cachedSize != srcMeta.size) {
-            storage.mkdirs(extDir)
-            val parts = rel.split('/')
-            if (parts.size > 1) storage.mkdirs(extDir.subRef(parts.dropLast(1).joinToString("/")))
-            storage.copy(srcRef, dstRef)
-        }
-        val (fs, path) = storage.resolve(dstRef)
-        check(fs.metadataOrNull(path)?.isRegularFile == true) { "Cached asset copy missing" }
-        return path.toString()
+        flogError { "FlorisAssetResolver failed to resolve URI '$uri'\n  error: ${exception.message}\n  with:  $themeInfo" }
     }
 }

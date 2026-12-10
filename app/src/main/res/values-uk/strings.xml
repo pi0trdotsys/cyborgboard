@@ -300,7 +300,12 @@
     <string name="pref__keyboard__capitalization_behavior__label" comment="Preference title">Написання з великої букви</string>
     <string name="pref__keyboard__font_size_multiplier__label" comment="Preference title">Множник шрифту</string>
     <string name="pref__keyboard__group_layout__label" comment="Preference group title">Розкладка</string>
+    <string name="pref__keyboard__one_handed_mode__label" comment="Preference title">Керування однією рукою</string>
+    <string name="pref__keyboard__one_handed_mode_scale_factor__label" comment="Preference title">Ширина в режимі однієї руки</string>
     <string name="pref__keyboard__landscape_input_ui_mode__label" comment="Preference value">Ввід на цілий екран (пейзаж)</string>
+    <string name="pref__keyboard__height_factor__label" comment="Preference title">Висота клавіатури</string>
+    <string name="pref__keyboard__key_spacing__label" comment="Preference title">Відстань між клавішами</string>
+    <string name="pref__keyboard__bottom_offset__label" comment="Preference title">Відступ знизу</string>
     <string name="pref__keyboard__group_keypress__label" comment="Preference group title">Натискання клавіші</string>
     <string name="pref__keyboard__popup_enabled__label" comment="Preference title">Видимість спливних вікон</string>
     <string name="pref__keyboard__popup_enabled__summary" comment="Preference summary">Показувати спливаючу підказку при натисканні клавіші</string>
@@ -532,7 +537,9 @@
     <string name="pref__clipboard__use_internal_clipboard__label">Використовувати внутрішній буфер обміну</string>
     <string name="pref__clipboard__use_internal_clipboard__summary">Використовувати внутрішній буфер обміну замість системного</string>
     <string name="pref__clipboard__sync_from_system_clipboard__label">Синхронізувати з системного буферу обміну</string>
+    <string name="pref__clipboard__sync_from_system_clipboard__summary">Оновлення системного буферу також оновить буфер обміну Floris</string>
     <string name="pref__clipboard__sync_to_system_clipboard__label">Синхронізувати з системним буфером обміну</string>
+    <string name="pref__clipboard__sync_to_system_clipboard__summary">Буфер обміну Floris також оновлює системний буфер обміну</string>
     <string name="pref__clipboard__group_clipboard_suggestion__label">Пропозиції буфера обміну</string>
     <string name="pref__clipboard__suggestion_enabled__label" comment="Preference title">Пропозиції вмісту буфера обміну</string>
     <string name="pref__clipboard__suggestion_enabled__summary" comment="Preference summary">Пропонувати раніше скопійований вміст буфера обміну</string>
@@ -547,6 +554,8 @@
     <string name="pref__clipboard__auto_clean_sensitive_after__label">Автоматичне очищення чутливих елементів після</string>
     <string name="pref__clipboard__limit_history_size__label">Обмежити розмір історії</string>
     <string name="pref__clipboard__max_history_size__label">Максимальний розмір історії</string>
+    <string name="pref__clipboard__clear_primary_clip_deletes_last_item__label">Очищення основного запису впливає на історію</string>
+    <string name="pref__clipboard__clear_primary_clip_deletes_last_item__summary">Очищення основного запису також видаляє останній запис історії</string>
     <string name="send_to_clipboard__unknown_error">Виникла невідома помилка. Спробуйте ще раз!</string>
     <string name="send_to_clipboard__type_not_supported_error">Цей тип медіа не підтримується.</string>
     <string name="send_to_clipboard__description__copied_image_to_clipboard">Зображення нижче скопійовано в буфер обміну.</string>
@@ -797,6 +806,8 @@
     <string name="enum__landscape_input_ui_mode__never_show" comment="Enum value label">Ніколи не відображати</string>
     <string name="enum__landscape_input_ui_mode__always_show" comment="Enum value label">Завжди відображати</string>
     <string name="enum__landscape_input_ui_mode__dynamically_show" comment="Enum value label">Динамічно показувати</string>
+    <string name="enum__one_handed_mode__start" comment="Enum value label">Режим лівші</string>
+    <string name="enum__one_handed_mode__end" comment="Enum value label">Режим правші</string>
     <string name="enum__shape_corner__top_start" comment="Enum value label">Вгорі початок</string>
     <string name="enum__shape_corner__top_end" comment="Enum value label">Вгорі кінець</string>
     <string name="enum__shape_corner__bottom_end" comment="Enum value label">Низ кінець</string>

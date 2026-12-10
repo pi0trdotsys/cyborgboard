@@ -342,7 +342,12 @@
     <string name="pref__keyboard__capitalization_behavior__label" comment="Preference title">Comportement de capitalisation</string>
     <string name="pref__keyboard__font_size_multiplier__label" comment="Preference title">Multiplicateur de la taille de la police</string>
     <string name="pref__keyboard__group_layout__label" comment="Preference group title">Disposition</string>
+    <string name="pref__keyboard__one_handed_mode__label" comment="Preference title">Mode à une main</string>
+    <string name="pref__keyboard__one_handed_mode_scale_factor__label" comment="Preference title">Largeur du clavier en mode une main</string>
     <string name="pref__keyboard__landscape_input_ui_mode__label" comment="Preference value">Entrée en plein écran à l\'horizontale</string>
+    <string name="pref__keyboard__height_factor__label" comment="Preference title">Hauteur du clavier</string>
+    <string name="pref__keyboard__key_spacing__label" comment="Preference title">Espacement des touches</string>
+    <string name="pref__keyboard__bottom_offset__label" comment="Preference title">Décalage du fond</string>
     <string name="pref__keyboard__group_keypress__label" comment="Preference group title">Appui sur la touche</string>
     <string name="pref__keyboard__popup_enabled__label" comment="Preference title">Visibilité du popup</string>
     <string name="pref__keyboard__popup_enabled__summary" comment="Preference summary">Afficher un pop-up lors de l\'appui d\'une touche</string>
@@ -576,7 +581,9 @@
     <string name="pref__clipboard__use_internal_clipboard__label">Utiliser le presse-papier interne</string>
     <string name="pref__clipboard__use_internal_clipboard__summary">Utiliser un presse-papier interne plutôt que celui du système</string>
     <string name="pref__clipboard__sync_from_system_clipboard__label">Synchroniser depuis le presse-papier système</string>
+    <string name="pref__clipboard__sync_from_system_clipboard__summary">Les mises à jour du presse-papiers du système mettent également à jour le presse-papiers de FlorisBoard</string>
     <string name="pref__clipboard__sync_to_system_clipboard__label">Synchroniser vers le presse-papier système</string>
+    <string name="pref__clipboard__sync_to_system_clipboard__summary">Le presse-papier Floris met aussi à jour le presse-papier du système</string>
     <string name="pref__clipboard__group_clipboard_suggestion__label">Suggestions du presse-papiers</string>
     <string name="pref__clipboard__suggestion_enabled__label" comment="Preference title">Suggestions de contenu du presse-papiers</string>
     <string name="pref__clipboard__suggestion_enabled__summary" comment="Preference summary">Suggérer le contenu précédemment copié</string>
@@ -591,6 +598,8 @@
     <string name="pref__clipboard__auto_clean_sensitive_after__label">Effacement auto des éléments sensibles après</string>
     <string name="pref__clipboard__limit_history_size__label">Taille limite de l\'historique</string>
     <string name="pref__clipboard__max_history_size__label">Taille maximale de l\'historique</string>
+    <string name="pref__clipboard__clear_primary_clip_deletes_last_item__label">Effacer l\'attache principale affecte l\'historique</string>
+    <string name="pref__clipboard__clear_primary_clip_deletes_last_item__summary">Effacer l\'attache principale supprime aussi le dernier élément de l\'historique</string>
     <string name="send_to_clipboard__unknown_error">Une erreur inconnue s\'est produite. Merci de réessayer !</string>
     <string name="send_to_clipboard__type_not_supported_error">Ce type de média n\'est pas supporté.</string>
     <string name="send_to_clipboard__description__copied_image_to_clipboard">L\'image ci-dessous est copiée dans le presse-papiers.</string>
@@ -841,6 +850,8 @@
     <string name="enum__landscape_input_ui_mode__never_show" comment="Enum value label">Ne jamais afficher</string>
     <string name="enum__landscape_input_ui_mode__always_show" comment="Enum value label">Toujours afficher</string>
     <string name="enum__landscape_input_ui_mode__dynamically_show" comment="Enum value label">Affichage dynamique</string>
+    <string name="enum__one_handed_mode__start" comment="Enum value label">Mode gaucher</string>
+    <string name="enum__one_handed_mode__end" comment="Enum value label">Mode droitier</string>
     <string name="enum__shape_corner__top_start" comment="Enum value label">En haut à gauche</string>
     <string name="enum__shape_corner__top_end" comment="Enum value label">En haut à droite</string>
     <string name="enum__shape_corner__bottom_end" comment="Enum value label">En bas à droite</string>

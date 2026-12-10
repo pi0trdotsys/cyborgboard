@@ -50,12 +50,11 @@
         "authors": [ "patrickgold" ],
         "direction": "ltr"
       },
-	    {
-        "id": "bengali_unijoy",
-        "label": "Unijoy",
-        "authors": [ "RHJihan" ],
-        "direction": "ltr",
-        "modifier": "org.florisboard.layouts:bengali_unijoy"
+	  {
+        "id": "bengali_bd",
+        "label": "বাংলা",
+        "authors": [ "iamrasel" ],
+        "direction": "ltr"
       },
       {
         "id": "hindi_in",
@@ -159,13 +158,6 @@
         "modifier": "org.florisboard.layouts:dvorak"
       },
       {
-        "id": "dvorak_se",
-        "label": "Dvorak (SE)",
-        "authors": [ "iceaway" ],
-        "direction": "ltr",
-        "modifier": "org.florisboard.layouts:dvorak_se"
-      },
-      {
         "id": "esperanto",
         "label": "Esperanto",
         "authors": [ "jeremiah-miller", "patrickgold" ],
@@ -187,12 +179,6 @@
         "id": "faroese",
         "label": "Faroese (QWERTY)",
         "authors": [ "BinFlush" ],
-        "direction": "ltr"
-      },
-      {
-        "id": "georgian_standard",
-        "label": "Georgian Standard Keyboard",
-        "authors": [ "nE" ],
         "direction": "ltr"
       },
       {
@@ -279,12 +265,6 @@
         "id": "korean",
         "label": "South Korean standard",
         "authors": [ "patrickgold", "Hayleia" ],
-        "direction": "ltr"
-      },
-      {
-        "id": "korean_phonetic",
-        "label": "South Korean Phonetic",
-        "authors": [ "Shunnuo" ],
         "direction": "ltr"
       },
       {
@@ -513,12 +493,6 @@
         "direction": "rtl"
       },
       {
-        "id": "bengali_unijoy",
-        "label": "Unijoy",
-        "authors": [ "RHJihan" ],
-        "direction": "ltr"
-      },
-      {
         "id": "diktor",
         "label": "Diktor",
         "authors": [ "kuroya2mouse" ],
@@ -534,12 +508,6 @@
         "id": "dvorak_de",
         "label": "Dvorak (DE)",
         "authors": [ "msrd0" ],
-        "direction": "ltr"
-      },
-      {
-        "id": "dvorak_se",
-        "label": "Dvorak (SE)",
-        "authors": [ "iceaway" ],
         "direction": "ltr"
       },
       {
