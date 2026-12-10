@@ -91,8 +91,7 @@ for (tid, label, night, bg, bg2, *_rest) in [t for t in T if t[0] in IMG]:
 json.dump(ext, open(os.path.join(D, 'extension.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 # Preview swatches for the quick-settings theme picker: id, label, background, key, text, accent
 MANUAL = [('floris_retro', 'Retro (round keys)', '#1b1a18', '#2b2a27', '#f5f0e6', '#e8a33d'),
-          ('floris_cyborg_minimal', 'Cyborg Minimal', '#121315', '#1b1d21', '#ffffff', '#ff7a1a'),
-          ('floris_cyborg', 'Cyborg (robot)', '#121315', '#1b1d21', '#ffffff', '#ff7a1a')]
+          ('floris_cyborg_minimal', 'Cyborg Minimal', '#121315', '#1b1d21', '#ffffff', '#ff7a1a')]
 rows = list(MANUAL) + [(t[0], t[1], t[3], t[5], t[6], t[7]) for t in T] + \
        [(t[0] + '_img', t[1] + ' + background', t[3], t[5], t[6], t[7]) for t in T if t[0] in IMG]
 kt = os.path.join('app', 'src', 'main', 'kotlin', 'dev', 'patrickgold', 'florisboard', 'app', 'settings', 'ThemePreviewColors.kt')
