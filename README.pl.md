@@ -95,13 +95,13 @@ nie są konfigurowalne), dlatego ten projekt to kompletna klawiatura.
 - **Słownik polski i domyślny układ polski** (patrz wyżej).
 - Reszta (pisanie gestami, schowek, emoji, tryb jednej ręki, zmiana rozmiaru itd.) pochodzi z FlorisBoard.
 
-Pliki motywów: `app/src/main/assets/ime/theme/org.florisboard.themes/stylesheets/floris_cyborg*.json`.
+Pliki motywów: `app/src/main/assets/ime/theme/org.florisboard.themes/stylesheets/` (motywy Cyborg to `floris_cyborg_minimal*.json`).
 
 ## Instalacja
 
-1. Zbuduj APK (poniżej) albo pobierz go z wydania, jeśli zostanie opublikowane.
+1. Pobierz `CyborgBoard-<wersja>.apk` z [najnowszego wydania](https://github.com/pi0trdotsys/cyborgboard/releases/latest) albo zbuduj go (poniżej).
 2. Skopiuj plik na telefon, otwórz go i zezwól na instalację z tego źródła.
-3. Włącz klawiaturę w ustawieniach Androida, a w jej ustawieniach wybierz motyw **Cyborg**.
+3. Włącz klawiaturę w ustawieniach Androida, a w jej ustawieniach wybierz motyw (np. **Cyborg Minimal**). Wydanie ma ten sam identyfikator aplikacji co wcześniejsze wersje, więc instaluje się jako aktualizacja.
 
 Wersja debug ma identyfikator aplikacji `dev.patrickgold.florisboard.debug`, więc instaluje się obok
 zwykłego FlorisBoard. Jest podpisana kluczem debugowym i nie nadaje się do Google Play.
@@ -114,15 +114,17 @@ Build Tools (`link.exe`). Trzymaj krótką ścieżkę projektu (Windows ma limit
 
 ```bash
 echo "sdk.dir=$HOME/android-sdk" > local.properties
-./gradlew assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleBenchmark   # APK w stylu wydania, taki jak publikowany
+# APK: app/build/outputs/apk/benchmark/app-benchmark.apk
+# ./gradlew assembleDebug buduje wersję debug
 ```
 
 ## Stan projektu
 
-Build kończy się powodzeniem, ale **projekt nie był jeszcze testowany na prawdziwym telefonie**, także pisanie
-gestami i polskie podpowiedzi. Podpowiedzi to proste dopasowanie prefiksu na liście frekwencyjnej (bez uczenia się
-i gramatyki). Dźwięki są syntetyzowane i mogą wymagać strojenia na słuch. Tylko arm64-v8a.
+Build kończy się powodzeniem; wersja 0.5.3 została zainstalowana i sprawdzona na telefonie Poco (ekran ustawień,
+klawiatura, pisanie i polska autokorekta, np. `dziekuje` zmienia się w `dziękuję`). Pisanie gestami i paczki dźwięków
+były testowane mniej, a dźwięki są syntetyzowane i mogą wymagać strojenia na słuch. Podpowiedzi łączą listę
+frekwencyjną z podpowiedziami następnego słowa i słowami, których się nauczyłeś (zob. 0.5.0). Tylko arm64-v8a.
 
 ## Autorzy i licencja
 
