@@ -2,6 +2,8 @@
 
 # CyborgBoard
 
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/pi0trdotsys/cyborgboard)](https://scorecard.dev/viewer/?uri=github.com/pi0trdotsys/cyborgboard)
+
 🇬🇧 English · [🇵🇱 Polski](README.pl.md)
 
 > **Type like a machine.** A graphite-and-orange Android keyboard with the feel of a mechanical one:
