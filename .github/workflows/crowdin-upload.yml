@@ -7,6 +7,9 @@ on:
       - "app/src/main/res/values/strings.xml"
       - ".github/workflows/crowdin-upload.yml"
 
+permissions:
+  contents: read
+
 jobs:
   upload-to-crowdin:
     # Translations are managed upstream; this fork has no Crowdin project or secrets.
