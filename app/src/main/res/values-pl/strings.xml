@@ -1049,7 +1049,7 @@
     <string name="enum__sound_pack__bubble" comment="Enum value label">Bąbelki</string>
     <string name="enum__sound_pack__gameboy" comment="Enum value label">Konsola 8-bit</string>
     <string name="pref__correction__smart_punctuation__label">Mądra interpunkcja</string>
-    <string name="pref__correction__smart_punctuation__summary">Spacja wpisana przed przecinkiem, kropką, ! lub ? jest usuwana (słowo , zamienia się w słowo,)</string>
+    <string name="pref__correction__smart_punctuation__summary">Spacja wpisana przed przecinkiem, kropką, ! lub ? jest usuwana (słowo , zamienia się w słowo,), a spacja zaraz po automatycznej jest pomijana</string>
     <string name="settings__learned__title">Nauczone słowa</string>
     <string name="settings__learned__home_summary">Podgląd, usuwanie, kopia i przywracanie tego, czego nauczyła się klawiatura</string>
     <string name="settings__learned__hint">Klawiatura nauczyła się {count} słów z Twojego pisania. Usuń te, których nie chcesz.</string>

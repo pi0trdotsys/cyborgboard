@@ -90,7 +90,10 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
      */
     fun setLayout(keys: List<TextKey>) {
         if (keys.isNotEmpty()) {
-            glideTypingClassifier.setLayout(keys, subtypeManager.activeSubtype)
+            val subtype = subtypeManager.activeSubtype
+            // Called while composing the keyboard on the main thread: loading the word list blocks on the NLP
+            // lock and could freeze the keyboard on a cold start, so it must never run here.
+            scope.launch(Dispatchers.Default) { glideTypingClassifier.setLayout(keys, subtype) }
         }
     }
 

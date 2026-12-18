@@ -196,6 +196,17 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
             punctuationRule.symbolsPrecedingAutoSpace.contains(text.first())
     }
 
+    /**
+     * With auto-space after punctuation the keyboard has just added a space after `.` or `,`: a space the user then
+     * presses is the same intention and is swallowed instead of making two spaces.
+     */
+    fun consumeAutoSpace(): Boolean {
+        if (!prefs.correction.smartPunctuation.get() || autoSpace.isInactive) return false
+        if (activeContent.composingText.isNotEmpty() || activeContent.getTextBeforeCursor(1) != SPACE) return false
+        autoSpace.setInactive()
+        return true
+    }
+
     /** `słowo ,` -> `słowo,`: a space typed before a comma, full stop, `!` or `?` is dropped. */
     private fun shouldRemoveSpaceBefore(text: String): Boolean {
         if (!prefs.correction.smartPunctuation.get() || text.length != 1 || text[0] !in SPACE_BEFORE_NEVER) return false

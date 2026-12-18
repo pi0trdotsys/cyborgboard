@@ -589,6 +589,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      * enabled by the user.
      */
     private fun handleSpace(data: KeyData) {
+        if (editorInstance.consumeAutoSpace()) return
         val plainText = activeState.keyVariation == KeyVariation.NORMAL
         // Never autocorrect or learn in password, e-mail and URL fields.
         val candidate = nlpManager.getAutoCommitCandidate()?.takeIf { plainText }
