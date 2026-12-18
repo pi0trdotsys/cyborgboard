@@ -37,6 +37,7 @@ import kotlin.math.min
 class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
     companion object {
         private const val MAX_SUGGESTION_COUNT = 8
+        private const val CONTEXT_WINDOW = 3
     }
 
     private val prefs by FlorisPreferenceStore
@@ -72,6 +73,19 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
     }
 
     /**
+     * When the best shape match does not usually follow the previous word but one of the next best does
+     * (`nie` + `może` rather than `morze`), that one goes first. Only the top few are considered, so a clear
+     * shape match is never overruled by a vague one.
+     */
+    private fun promoteByContext(suggestions: List<String>, previous: String?): List<String> {
+        if (previous == null || suggestions.size < 2) return suggestions
+        val follows = nlpManager.nextWordSet(subtypeManager.activeSubtype, previous)
+        if (follows.isEmpty() || suggestions[0].lowercase() in follows) return suggestions
+        val better = suggestions.take(CONTEXT_WINDOW).drop(1).firstOrNull { it.lowercase() in follows } ?: return suggestions
+        return listOf(better) + suggestions.filter { it != better }
+    }
+
+    /**
      * Change the layout of the internal gesture classifier
      */
     fun setLayout(keys: List<TextKey>) {
@@ -94,8 +108,9 @@ class GlideTypingManager(context: Context) : GlideTypingGesture.Listener {
             return
         }
 
+        val previous = keyboardManager.previousWordForContext()
         scope.launch(Dispatchers.Default) {
-            val suggestions = glideTypingClassifier.getSuggestions(MAX_SUGGESTION_COUNT, true)
+            val suggestions = promoteByContext(glideTypingClassifier.getSuggestions(MAX_SUGGESTION_COUNT, true), previous)
 
             withContext(Dispatchers.Main) {
                 val suggestionList = buildList {

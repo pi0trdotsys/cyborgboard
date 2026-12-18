@@ -47,6 +47,7 @@ import org.florisboard.lib.android.showShortToastSync
 class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     companion object {
         private const val SPACE = " "
+        private const val SPACE_BEFORE_NEVER = ",.!?"
     }
 
     private val prefs by FlorisPreferenceStore
@@ -195,10 +196,19 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
             punctuationRule.symbolsPrecedingAutoSpace.contains(text.first())
     }
 
+    /** `słowo ,` -> `słowo,`: a space typed before a comma, full stop, `!` or `?` is dropped. */
+    private fun shouldRemoveSpaceBefore(text: String): Boolean {
+        if (!prefs.correction.smartPunctuation.get() || text.length != 1 || text[0] !in SPACE_BEFORE_NEVER) return false
+        if (activeInfo.isRawInputEditor || activeState.keyVariation != KeyVariation.NORMAL) return false
+        val before = activeContent.getTextBeforeCursor(3)
+        // Only right after a word and a single space: never after two spaces, a line start or another symbol.
+        return before.length >= 2 && before.last() == ' ' && before[before.length - 2].isLetterOrDigit()
+    }
+
     override fun commitChar(char: String): Boolean {
         val isInsertAutoSpaceBeforeChar = shouldInsertAutoSpaceBefore(char)
         val isInsertAutoSpaceAfterChar = shouldInsertAutoSpaceAfter(char)
-        val isDeletePreviousSpace = isInsertAutoSpaceAfterChar && autoSpace.isActive
+        val isDeletePreviousSpace = (isInsertAutoSpaceAfterChar && autoSpace.isActive) || shouldRemoveSpaceBefore(char)
         if (isInsertAutoSpaceAfterChar) {
             autoSpace.setActive()
         } else {

@@ -302,6 +302,13 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         }
     }
 
+    /** The finished word right before the cursor (lowercase), used as context for gestures; null when typing mid-word. */
+    fun previousWordForContext(): String? {
+        val before = editorInstance.activeContent.textBeforeSelection
+        if (before.isEmpty() || !before.last().isWhitespace()) return null
+        return before.trimEnd().takeLastWhile { it.isLetter() }.lowercase().ifEmpty { null }
+    }
+
     fun commitGesture(word: String) {
         editorInstance.commitGesture(fixCase(word))
     }
