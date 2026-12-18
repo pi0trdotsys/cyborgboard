@@ -131,6 +131,11 @@ fun TypingScreen() = FlorisScreen {
                 summary = stringRes(R.string.pref__correction__remember_caps_lock_state__summary),
             )
             SwitchPreference(
+                prefs.correction.smartPunctuation,
+                title = stringRes(R.string.pref__correction__smart_punctuation__label),
+                summary = stringRes(R.string.pref__correction__smart_punctuation__summary),
+            )
+            SwitchPreference(
                 prefs.correction.doubleSpacePeriod,
                 title = stringRes(R.string.pref__correction__double_space_period__label),
                 summary = stringRes(R.string.pref__correction__double_space_period__summary),

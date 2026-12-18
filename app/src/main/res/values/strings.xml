@@ -1139,6 +1139,8 @@
     <string name="enum__sound_pack__scifi" comment="Enum value label">Sci-fi</string>
     <string name="enum__sound_pack__bubble" comment="Enum value label">Bubbles</string>
     <string name="enum__sound_pack__gameboy" comment="Enum value label">8-bit handheld</string>
+    <string name="pref__correction__smart_punctuation__label">Smart punctuation</string>
+    <string name="pref__correction__smart_punctuation__summary">A space typed before a comma, full stop, ! or ? is removed (word , becomes word,), and a space right after an automatic one is ignored</string>
     <string name="settings__learned__title">Learned words</string>
     <string name="settings__learned__home_summary">See, forget, back up and restore what the keyboard learned</string>
     <string name="settings__learned__hint">The keyboard has learned {count} words from your typing. Forget any you do not want suggested or accepted.</string>

@@ -302,6 +302,13 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         }
     }
 
+    /** The finished word right before the cursor (lowercase), used as context for gestures; null when typing mid-word. */
+    fun previousWordForContext(): String? {
+        val before = editorInstance.activeContent.textBeforeSelection
+        if (before.isEmpty() || !before.last().isWhitespace()) return null
+        return before.trimEnd().takeLastWhile { it.isLetter() }.lowercase().ifEmpty { null }
+    }
+
     fun commitGesture(word: String) {
         editorInstance.commitGesture(fixCase(word))
     }
@@ -582,6 +589,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      * enabled by the user.
      */
     private fun handleSpace(data: KeyData) {
+        if (editorInstance.consumeAutoSpace()) return
         val plainText = activeState.keyVariation == KeyVariation.NORMAL
         // Never autocorrect or learn in password, e-mail and URL fields.
         val candidate = nlpManager.getAutoCommitCandidate()?.takeIf { plainText }

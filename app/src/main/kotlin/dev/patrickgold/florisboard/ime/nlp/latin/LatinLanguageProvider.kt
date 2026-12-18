@@ -240,7 +240,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
             reloadIfLearnedChanged(data)
             val engine = engine
             val isPolish = loadedLanguage == "pl" && !isPrivateSession && engine != null
-            val outcome = if (isPolish) engine!!.correct(typed, previousWordOf(content)) else AutocorrectEngine.Result.NONE
+            val outcome = if (isPolish) engine!!.correct(typed, previousWordOf(content), isSentenceStart(content)) else AutocorrectEngine.Result.NONE
             val fix = outcome.fix
             val result = ArrayList<SuggestionCandidate>()
             if (fix != null) {
@@ -258,6 +258,17 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
             }
             result
         }
+    }
+
+    /** True when the composing word opens a sentence: start of the text, or after `.`, `!`, `?` or a line break. */
+    private fun isSentenceStart(content: EditorContent): Boolean {
+        val before = if (content.localComposing.isValid) {
+            content.text.substring(0, content.localComposing.start.coerceIn(0, content.text.length))
+        } else content.textBeforeSelection
+        val trimmed = before.trimEnd()
+        if (trimmed.isEmpty()) return true
+        if (before.last() == '\n') return true
+        return before.last().isWhitespace() && trimmed.last() in ".!?…"
     }
 
     /** The word before the composing word, for context. */

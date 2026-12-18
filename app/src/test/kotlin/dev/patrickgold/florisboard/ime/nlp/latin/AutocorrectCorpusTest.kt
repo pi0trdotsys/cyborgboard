@@ -33,7 +33,7 @@ import kotlin.test.assertTrue
  * engine improves.
  */
 class AutocorrectCorpusTest {
-    private class Row(val typed: String, val expected: String, val prev: String?, val category: String)
+    private class Row(val typed: String, val expected: String, val prev: String?, val category: String, val start: Boolean = false)
 
     private val dictionary: MutableMap<String, Int> = Json.decodeFromString(
         MapSerializer(String.serializer(), Int.serializer()),
@@ -54,14 +54,14 @@ class AutocorrectCorpusTest {
 
     private val rows: List<Row> = File("src/test/resources/pl_autocorrect_corpus.tsv").readLines()
         .filter { it.isNotBlank() && !it.startsWith("#") }
-        .map { l -> l.split('\t').let { Row(it[0], it[1], it[2].takeIf { p -> p != "-" }, it[3]) } }
+        .map { l -> l.split('\t').let { Row(it[0], it[1], it[2].takeIf { p -> p != "-" && p != "^" }, it[3], it[2] == "^") } }
 
     private var explain: (String, String?) -> String = { _, _ -> "" }
     private var rareChanged = 0
 
     private fun run(): Pair<List<Pair<Row, String?>>, String> {
         val engine = AutocorrectEngine(dictionary, foreign) { prev, word -> if (seedPairs[prev]?.contains(word) == true) 1 else 0 }
-        val results = rows.map { r -> r to engine.correct(r.typed, r.prev).fix }
+        val results = rows.map { r -> r to engine.correct(r.typed, r.prev, r.start).fix }
         explain = { typed, prev -> engine.explain(typed, prev) }
         val sb = StringBuilder()
         sb.appendLine("category        total  right  missed  wrong-fix  false-fix")
@@ -125,7 +125,7 @@ class AutocorrectCorpusTest {
     }
 
     private companion object {
-        val FIX_CATEGORIES = setOf("diacritics", "typos", "ortho", "context")
+        val FIX_CATEGORIES = setOf("diacritics", "typos", "ortho", "context", "start")
         // Set from the first measurement (see the report); tighten when the engine gets better.
         const val MAX_FALSE_FIXES = 4
         const val MIN_FIX_PERCENT = 94

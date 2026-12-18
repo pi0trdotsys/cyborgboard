@@ -115,7 +115,7 @@ class AutocorrectEngine(
     private fun contextPoints(previous: String?, word: String): Int =
         if (previous != null && pairWeight(previous, word) > 0) CONTEXT_POINTS else 0
 
-    fun correct(typed: String, previousWord: String?): Result {
+    fun correct(typed: String, previousWord: String?, sentenceStart: Boolean = false): Result {
         if (typed.isBlank()) return Result.NONE
         val prefix = typed.lowercase()
         val prev = previousWord?.lowercase()?.takeIf { it.isNotEmpty() }
@@ -127,7 +127,8 @@ class AutocorrectEngine(
             ?.lowercase()
         val alternatives = ArrayList<String>()
 
-        val startsLower = !typed[0].isUpperCase()
+        // The first word of a sentence is capitalised by the keyboard itself, so a capital there says nothing.
+        val startsLower = sentenceStart || !typed[0].isUpperCase()
         val letters = prefix.all { it.isLetter() }
         if (fix == null && letters && startsLower) {
             val typedScore = data[prefix]
@@ -157,7 +158,13 @@ class AutocorrectEngine(
             }
             // 3) keyboard typos in a word the dictionary does not know
             if (fix == null && !valid) {
-                val cands = TypoCorrector.candidates(prefix, typoIndex, ::score).filter { betterThanTyped(it.word) && (!weak || it.cost <= WEAK_MAX_COST) }
+                // A capital at the start of a sentence may be a name (`Sopot`, `Katowice`): there only the safest slips
+                // count (letter typed twice, two letters swapped) or a long word with a single missing letter.
+                val cautious = sentenceStart && typed[0].isUpperCase()
+                val cands = TypoCorrector.candidates(prefix, typoIndex, ::score).filter {
+                    betterThanTyped(it.word) && (!weak || it.cost <= WEAK_MAX_COST) &&
+                        (!cautious || it.cost <= 0.6 || prefix.length >= CAUTIOUS_MIN_LENGTH)
+                }
                 fix = TypoCorrector.autoCorrection(prefix, cands, ::score)
                 alternatives += cands.map { it.word }.filter { it != fix && it !in alternatives }.take(3)
             }
@@ -191,5 +198,6 @@ class AutocorrectEngine(
         private const val WEAK_BELOW = 150
         private const val WEAK_GAP = 70
         private const val WEAK_MAX_COST = 0.6
+        private const val CAUTIOUS_MIN_LENGTH = 9
     }
 }
