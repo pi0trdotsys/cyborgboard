@@ -435,6 +435,8 @@
     <string name="pref__suggestion__enabled__summary" comment="Preference summary">Podpowiada słowa podczas pisania</string>
     <string name="pref__suggestion__display_mode__label" comment="Preference title">Tryb wyświetlania sugestii</string>
     <string name="pref__suggestion__block_possibly_offensive__label" comment="Preference title">Blokuj obraźliwe słowa</string>
+    <string name="pref__suggestion__block_possibly_offensive__summary" comment="Preference summary">Nie podpowiada słów, które mogą być obraźliwe</string>
+    <string name="pref__suggestion__api30_inline_suggestions_enabled__label" comment="Preference title">Podpowiedzi systemowego autouzupełniania</string>
     <string name="pref__suggestion__api30_inline_suggestions_enabled__summary" comment="Preference summary">Pokaż w wierszu wbudowane sugestie dostarczane przez usługi autouzupełniania</string>
     <string name="pref__suggestion__incognito_mode__label" comment="Label of Incognito mode preference in Typing">Tryb prywatny</string>
     <string name="pref__correction__title" comment="Preference group title">Korekty</string>

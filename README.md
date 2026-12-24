@@ -136,7 +136,7 @@ One of the tests runs the autocorrect on a list of Polish examples and fails whe
 
 | Glide typing | Colors and sounds |
 |---|---|
-| ![Mockup of glide typing with an orange trail over the keys](docs/images/glide-typing.png) | ![Color palette and sound waves of the Cyborg pack](docs/images/palette-and-sounds.png) |
+| ![Mockup of glide typing with an orange trail over the keys](docs/images/glide-typing-en.png) | ![Color palette and sound waves of the Cyborg pack](docs/images/palette-and-sounds.png) |
 
 </details>
 
