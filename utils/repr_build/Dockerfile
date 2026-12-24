@@ -1,4 +1,4 @@
-FROM debian:bookworm-slim AS setup_system
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS setup_system
 
 ARG PROJECT_COMPILE_SDK
 ARG CMDLINE_TOOLS_VERSION
@@ -8,6 +8,8 @@ ARG CMAKE_VERSION
 ARG JDK_VERSION
 ARG NDK_VERSION
 ARG RUSTUP_VERSION
+# Checksum of rustup-init for x86_64 Linux: change it together with the rustup version in gradle/tools.versions.toml.
+ARG RUSTUP_CHECKSUM="3dc5ef50861ee18657f9db2eeb7392f9c2a6c95c90ab41e45ab4ca71476b4338"
 ARG RUST_TOOLCHAIN_VERSION
 
 ARG USER_NAME
@@ -34,7 +36,11 @@ ENV HOME="${USER_DIR}"
 WORKDIR ${REPO_DIR}
 
 # Install Rust
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain ${RUST_TOOLCHAIN_VERSION} --profile minimal
+RUN curl --proto '=https' --tlsv1.2 -sSf -o /tmp/rustup-init "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init" \
+    && echo "${RUSTUP_CHECKSUM}  /tmp/rustup-init" | sha256sum -c - \
+    && chmod +x /tmp/rustup-init \
+    && /tmp/rustup-init -y --default-toolchain ${RUST_TOOLCHAIN_VERSION} --profile minimal \
+    && rm /tmp/rustup-init
 ENV PATH="$HOME/.cargo/bin:$PATH"
 
 # Install sdkmanager
