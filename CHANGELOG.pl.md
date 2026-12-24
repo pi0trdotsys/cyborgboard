@@ -4,6 +4,10 @@
 
 Co zmieniło się w kolejnych wersjach [CyborgBoard](README.pl.md), od najnowszej. Pliki do pobrania są na [stronie wydań](https://github.com/pi0trdotsys/cyborgboard/releases).
 
+## Jeszcze niewydane
+
+- **Nowy ekran startowy.** Ustawienia otwierają się krótką animacją: pomarańczowy klawisz się wciska, a znak zachęty sam się wpisuje. Na dole jest logo NullPointer Studio (Android 12 i nowsze). Znak studia jest też na końcu ekranu „Informacje o oprogramowaniu”.
+
 ## 0.6.1 (2026-12-19)
 
 - **Autokorekta na początku zdania.** Pierwsze słowo też jest teraz poprawiane. Nazwy takie jak Sopot czy Katowice zostają bez zmian.
