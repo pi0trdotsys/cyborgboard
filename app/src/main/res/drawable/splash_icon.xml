@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A key is pressed and the prompt answers. The still picture is what Android 11 and older show. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+  <aapt:attr name="android:drawable">
+    <vector android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
+      <group android:name="g367" android:pivotX="144" android:pivotY="144">
+        <path android:fillColor="#B4520F" android:pathData="M100,112h88a28,28 0 0,1 28,28v44a28,28 0 0,1 -28,28h-88a28,28 0 0,1 -28,-28v-44a28,28 0 0,1 28,-28z"/>
+        <path android:name="p366" android:fillColor="#FF7A1A" android:fillAlpha="0" android:pathData="M100,112h88a28,28 0 0,1 28,28v44a28,28 0 0,1 -28,28h-88a28,28 0 0,1 -28,-28v-44a28,28 0 0,1 28,-28z"/>
+      </group>
+      <group android:name="g372">
+        <path android:fillColor="#FF7A1A" android:pathData="M110,72h68a24,24 0 0,1 24,24v64a24,24 0 0,1 -24,24h-68a24,24 0 0,1 -24,-24v-64a24,24 0 0,1 24,-24z"/>
+        <path android:name="p369" android:strokeColor="#FFD2AB" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeAlpha="0.75" android:pathData="M106,87H182"/>
+        <path android:name="p370" android:strokeColor="#17130F" android:strokeWidth="14" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M121,108 L148,131 L121,154"/>
+        <path android:name="p371" android:strokeColor="#17130F" android:strokeWidth="12" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M156,155H178"/>
+      </group>
+    </vector>
+  </aapt:attr>
+  <target android:name="g367">
+    <aapt:attr name="android:animation">
+      <set android:ordering="together">
+        <objectAnimator android:duration="900">
+          <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
+            <keyframe android:fraction="0" android:value="0.8" android:valueType="floatType"/>
+            <keyframe android:fraction="0.2667" android:value="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+            <keyframe android:fraction="1" android:value="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+          </propertyValuesHolder>
+        </objectAnimator>
+        <objectAnimator android:duration="900">
+          <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
+            <keyframe android:fraction="0" android:value="0.8" android:valueType="floatType"/>
+            <keyframe android:fraction="0.2667" android:value="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+            <keyframe android:fraction="1" android:value="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+          </propertyValuesHolder>
+        </objectAnimator>
+      </set>
+    </aapt:attr>
+  </target>
+  <target android:name="p366">
+    <aapt:attr name="android:animation">
+      <set android:ordering="together">
+        <objectAnimator android:duration="900">
+          <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+            <keyframe android:fraction="0" android:value="0" android:valueType="floatType"/>
+            <keyframe android:fraction="0.3333" android:value="0" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            <keyframe android:fraction="0.4" android:value="0.55" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+            <keyframe android:fraction="0.6889" android:value="0" android:valueType="floatType" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+            <keyframe android:fraction="1" android:value="0" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+          </propertyValuesHolder>
+        </objectAnimator>
+      </set>
+    </aapt:attr>
+  </target>
+  <target android:name="g372">
+    <aapt:attr name="android:animation">
+      <set android:ordering="together">
+        <objectAnimator android:duration="900">
+          <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+            <keyframe android:fraction="0" android:value="-40" android:valueType="floatType"/>
+            <keyframe android:fraction="0.2556" android:value="0" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_linear_in"/>
+            <keyframe android:fraction="0.3556" android:value="20" android:valueType="floatType" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+            <keyframe android:fraction="0.5556" android:value="-3" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            <keyframe android:fraction="0.6667" android:value="0" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            <keyframe android:fraction="1" android:value="0" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+          </propertyValuesHolder>
+        </objectAnimator>
+      </set>
+    </aapt:attr>
+  </target>
+  <target android:name="p369">
+    <aapt:attr name="android:animation">
+      <set android:ordering="together">
+        <objectAnimator android:duration="900">
+          <propertyValuesHolder android:propertyName="strokeAlpha" android:valueType="floatType">
+            <keyframe android:fraction="0" android:value="0" android:valueType="floatType"/>
+            <keyframe android:fraction="0.4667" android:value="0" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            <keyframe android:fraction="0.6222" android:value="0.75" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+            <keyframe android:fraction="1" android:value="0.75" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+          </propertyValuesHolder>
+        </objectAnimator>
+      </set>
+    </aapt:attr>
+  </target>
+  <target android:name="p370">
+    <aapt:attr name="android:animation">
+      <set android:ordering="together">
+        <objectAnimator android:duration="900">
+          <propertyValuesHolder android:propertyName="trimPathEnd" android:valueType="floatType">
+            <keyframe android:fraction="0" android:value="0" android:valueType="floatType"/>
+            <keyframe android:fraction="0.4778" android:value="0" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            <keyframe android:fraction="0.6889" android:value="1" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            <keyframe android:fraction="1" android:value="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+          </propertyValuesHolder>
+        </objectAnimator>
+        <objectAnimator android:duration="900">
+          <propertyValuesHolder android:propertyName="strokeAlpha" android:valueType="floatType">
+            <keyframe android:fraction="0" android:value="0" android:valueType="floatType"/>
+            <keyframe android:fraction="0.4778" android:value="0" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            <keyframe android:fraction="0.4889" android:value="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+            <keyframe android:fraction="1" android:value="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+          </propertyValuesHolder>
+        </objectAnimator>
+      </set>
+    </aapt:attr>
+  </target>
+  <target android:name="p371">
+    <aapt:attr name="android:animation">
+      <set android:ordering="together">
+        <objectAnimator android:duration="900">
+          <propertyValuesHolder android:propertyName="strokeAlpha" android:valueType="floatType">
+            <keyframe android:fraction="0" android:value="0" android:valueType="floatType"/>
+            <keyframe android:fraction="0.6889" android:value="0" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            <keyframe android:fraction="0.69" android:value="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+            <keyframe android:fraction="0.8" android:value="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+            <keyframe android:fraction="0.8011" android:value="0" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+            <keyframe android:fraction="0.8889" android:value="0" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+            <keyframe android:fraction="0.89" android:value="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+            <keyframe android:fraction="1" android:value="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+          </propertyValuesHolder>
+        </objectAnimator>
+      </set>
+    </aapt:attr>
+  </target>
+</animated-vector>

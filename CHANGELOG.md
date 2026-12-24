@@ -4,6 +4,10 @@
 
 What changed in each version of [CyborgBoard](README.md), newest first. Files to download are on the [releases page](https://github.com/pi0trdotsys/cyborgboard/releases).
 
+## Unreleased
+
+- **New splash screen.** The settings open with a short animation: the orange key is pressed and the prompt types itself. The NullPointer Studio logo is at the bottom (Android 12 and newer), and also at the end of the About screen.
+
 ## 0.6.1 (2026-12-19)
 
 - **Autocorrect at the start of a sentence.** The first word is now corrected too. Names such as Sopot or Katowice stay untouched.
