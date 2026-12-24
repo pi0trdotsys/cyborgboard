@@ -25,7 +25,7 @@ Source: `app/src/main/res/raw/` (42 WAV files), packs defined in
 - **10 packs**, each with 4 samples (key, space, enter, backspace = 40 files): Cyborg, Blue, Brown, Red, Topre,
   Typewriter, Terminal, Sci-fi, Bubble, Gameboy.
 - **2 effects**: `snd_swish.wav` (end of a glide) and `snd_fix.wav` (an applied autocorrection).
-- Everything is synthesised from scratch, see the sound section of the README.
+- Everything is synthesised from scratch by `utils/gen_sound_packs.py`.
 
 ## Screenshots from a device
 
