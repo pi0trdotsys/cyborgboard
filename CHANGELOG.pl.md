@@ -7,6 +7,7 @@ Co zmieniło się w kolejnych wersjach [CyborgBoard](README.pl.md), od najnowsze
 ## Jeszcze niewydane
 
 - **Nowy ekran startowy.** Ustawienia otwierają się krótką animacją: pomarańczowy klawisz się wciska, a znak zachęty sam się wpisuje. Na dole jest logo NullPointer Studio (Android 12 i nowsze). Znak studia jest też na końcu ekranu „Informacje o oprogramowaniu”.
+- **Ustawienia w całości po polsku.** Dwa teksty w ustawieniach podpowiedzi były jeszcze po angielsku.
 
 ## 0.6.1 (2026-12-19)
 

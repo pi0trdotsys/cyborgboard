@@ -31,8 +31,8 @@ Source: `app/src/main/res/raw/` (42 WAV files), packs defined in
 
 The README also has a gallery of 15 themes photographed the same way (`docs/images/themes/`).
 
-Taken on a Poco phone with the Matrix theme and the Programmer layout (release 0.5.3). Only the keyboard area is
-shown. The images in `docs/images/device/` are real screenshots; the other pictures in `docs/images/` are mockups.
+Taken on a Poco phone with the Matrix theme and the Programmer layout (release 0.5.3). Only the keyboard is
+shown, so the same pictures fit the English and the Polish README. The images in `docs/images/device/` are real screenshots; the other pictures in `docs/images/` are mockups.
 
 | Programmer layout (Esc, Tab, Ctrl, Alt, arrows, Cmd) | Ctrl held (one-shot, the key lights up) |
 |---|---|

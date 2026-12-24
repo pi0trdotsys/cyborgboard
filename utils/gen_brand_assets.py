@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generates the CyborgBoard brand assets: the keycap launcher icon (adaptive layers + legacy mipmaps),
-the store/README icon and the two README keyboard mockups.
+the store/README icon and the README keyboard mockups (Polish, and glide typing also in English).
 
 Usage: python utils/gen_brand_assets.py   (run from the repo root; needs Pillow)
 Palette: see docs/BRAND.md.
@@ -126,7 +126,7 @@ def write_icons():
 
 # ---- README mockups -------------------------------------------------------------------------
 def symfont(size):
-    for n in ('seguisym.ttf', 'DejaVuSans.ttf'):
+    for n in ('seguisym.ttf', 'DejaVuSans.ttf', 'Arial Unicode.ttf'):
         try:
             return ImageFont.truetype(n, size)
         except OSError:
@@ -135,7 +135,7 @@ def symfont(size):
 
 
 def font(size, bold=False):
-    for n in (['segoeuib.ttf', 'arialbd.ttf'] if bold else ['segoeui.ttf', 'arial.ttf']) + ['DejaVuSans.ttf']:
+    for n in (['segoeuib.ttf', 'arialbd.ttf'] if bold else ['segoeui.ttf', 'arial.ttf']) + ['DejaVuSans.ttf', 'Arial.ttf']:
         try:
             return ImageFont.truetype(n, size)
         except OSError:
@@ -143,7 +143,7 @@ def font(size, bold=False):
     return ImageFont.load_default()
 
 
-def keyboard_mockup(path, glide=None, cands=('hej', 'hej,', 'hejka')):
+def keyboard_mockup(path, glide=None, cands=('hej', 'hej,', 'hejka'), space='POLSKI'):
     W, H = 1080, 790
     im = Image.new('RGB', (W, H), GRAPHITE)
     d = ImageDraw.Draw(im)
@@ -176,7 +176,7 @@ def keyboard_mockup(path, glide=None, cands=('hej', 'hej,', 'hejka')):
     d.line((1026, 512, 1000, 538), fill='white', width=3)
     key(12, 613, 138, kh, '?123', font(34))
     key(165, 613, 92, kh, ',')
-    key(273, 613, 535, kh, 'POLSKI', font(26), r=75, fg='#9a9da3')
+    key(273, 613, 535, kh, space, font(26), r=75, fg='#9a9da3')
     key(823, 613, 92, kh, '.')
     d.ellipse((930, 613, 1070, 763), fill=ORANGE)
     d.text((1000, 688), '↵', font=symfont(56), fill=GRAPHITE, anchor='mm')
@@ -194,6 +194,8 @@ def main():
     keyboard_mockup(os.path.join('docs', 'images', 'keyboard.png'))
     keyboard_mockup(os.path.join('docs', 'images', 'glide-typing.png'), glide=list('mechanik'),
                     cands=('mechanik', 'mechaniczny', 'mechaniki'))
+    keyboard_mockup(os.path.join('docs', 'images', 'glide-typing-en.png'), glide=list('mechanic'),
+                    cands=('mechanics', 'mechanic', 'mechanical'), space='ENGLISH')
 
 
 if __name__ == '__main__':
